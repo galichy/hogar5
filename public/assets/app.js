@@ -54,8 +54,54 @@
     el.addEventListener('focus', function () { el.select(); });
   });
 
+  // --- Fotos: comprimir en el móvil antes de subir (máx. 2000 px, JPEG 0,85) y enviar al elegir ---
+  var MAX_SIDE = 2000;
+  function compress(file) {
+    return new Promise(function (resolve) {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type) || !window.createImageBitmap || typeof DataTransfer === "undefined") return resolve(file);
+      createImageBitmap(file, { imageOrientation: "from-image" }).then(function (bmp) {
+        var scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+        if (scale === 1 && file.size < 1500000) return resolve(file);
+        var c = document.createElement("canvas");
+        c.width = Math.round(bmp.width * scale);
+        c.height = Math.round(bmp.height * scale);
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        c.toBlob(function (blob) {
+          if (!blob || blob.size >= file.size) return resolve(file);
+          resolve(new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }));
+        }, "image/jpeg", 0.85);
+      }).catch(function () { resolve(file); });
+    });
+  }
+  document.querySelectorAll("input[type=file][data-compress]").forEach(function (input) {
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var form = input.form;
+      var status = form && form.querySelector("[data-upload-status]");
+      if (status) status.classList.remove("hidden");
+      // solo se envía el input elegido
+      form.querySelectorAll("input[type=file]").forEach(function (o) { if (o !== input) o.disabled = true; });
+      compress(file).then(function (out) {
+        if (out !== file) {
+          var dt = new DataTransfer();
+          dt.items.add(out);
+          input.files = dt.files;
+        }
+        if (input.hasAttribute("data-autosubmit")) form.submit();
+      });
+    });
+  });
+
+  // --- Confirmaciones (borrar) sin JS en línea ---
+  document.addEventListener("submit", function (e) {
+    var msg = e.target.getAttribute("data-confirm");
+    if (msg && !window.confirm(msg)) e.preventDefault();
+  }, true);
+
   // --- Evitar doble envío de formularios ---
   document.addEventListener('submit', function (e) {
+    if (e.defaultPrevented) return;
     var b = e.target.querySelector('button:not([type="button"])');
     if (b) setTimeout(function () { b.disabled = true; }, 0);
   });

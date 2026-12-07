@@ -9,8 +9,6 @@ return static function (Router $r): void {
     $r->get('/', [H::class, 'root']);
     $r->get('/inicio', [H::class, 'home'], $client);
     $r->get('/ayuda', [H::class, 'help'], $client);
-    $r->get('/inventario', [H::class, 'soon'], $client);
     $r->get('/boveda', [H::class, 'soon'], $client);
-    $r->get('/nuevo', [H::class, 'soon'], $client);
     $r->get('/legal/{doc}', [H::class, 'legal']);
 };

@@ -4,7 +4,7 @@
  * - Páginas HTML: SIEMPRE red (contienen datos personales; no se guardan en caché).
  *   Si no hay conexión se muestra /offline (en el idioma con el que se cacheó).
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = 'static-' + VERSION;
 const SHELL = ['/offline', '/assets/app.css', '/assets/app.js', '/icon.svg'];
 
@@ -31,15 +31,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Estáticos versionados (?v=mtime): una versión nueva es otra URL y se descarga;
+  // al guardarla se borran las versiones anteriores del mismo fichero.
   if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icon')) {
     event.respondWith(
-      caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
+      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok) {
           const copy = res.clone();
-          caches.open(STATIC_CACHE).then((c) => c.put(req, copy));
+          caches.open(STATIC_CACHE).then(async (c) => {
+            for (const k of await c.keys()) {
+              if (new URL(k.url).pathname === url.pathname && k.url !== req.url) await c.delete(k);
+            }
+            await c.put(req, copy);
+          });
         }
         return res;
-      }))
+      }).catch(() => caches.match(req, { ignoreSearch: true })))
     );
   }
 });

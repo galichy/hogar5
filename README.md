@@ -3,17 +3,22 @@
 SaaS multi-tenant (PHP 8.2 + MySQL/MariaDB + PWA) que los mediadores de seguros regalan a sus clientes de pólizas de Hogar.
 Diseño completo: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Idiomas: es, ca, va, eu, gl, en, fr.
 
-## Estado (Fase 1 · semana 1)
+## Estado (Fase 1 · semana 2)
 
-| Hecho | Pendiente (semanas 2–3) |
+| Hecho | Pendiente (semana 3) |
 |---|---|
-| Núcleo MVC propio (router, vistas, CSRF, sesiones, rate limit) | Subida de tickets + OCR |
-| Resolución de tenant (dominio, subdominio, código, sesión) y marca blanca por variables CSS | Artículos, inventario por estancias, garantías + cron de alertas |
-| Multi-idioma (7 idiomas) con plurales y negociación por navegador | Triaje "Se ha estropeado", bóveda, PDF pericial |
+| Núcleo MVC propio (router, vistas, CSRF, sesiones, rate limit) | Triaje "Se ha estropeado" (garantía / seguro / SAT) |
+| Resolución de tenant (dominio, subdominio, código, sesión) y marca blanca por variables CSS | Bóveda de documentos con recordatorios |
+| Multi-idioma (7 idiomas) con plurales y negociación por navegador | PDF pericial del inventario |
 | Alta del cliente `/alta/{codigo}` + magic link + evento facturable | Ficha de cliente e infraseguro en el panel del mediador |
 | Acceso del mediador con contraseña + TOTP obligatorio | Recuperación de contraseña desde la web |
 | Panel del mediador: KPIs, clientes, códigos y QR de captación | Textos legales (los redacta la correduría) |
-| PWA: manifest e iconos por tenant, service worker, instalación | |
+| PWA: manifest e iconos por tenant, service worker, instalación | Push / WhatsApp en los avisos (hoy solo email) |
+| **Tickets**: foto (comprimida en el móvil) o PDF → OCR (OpenAI) → revisión → artículos | |
+| **Ficheros privados** fuera de `public/`, WebP + miniatura, servidos por `/f/{uuid}` con control de acceso | |
+| **Artículos**: alta manual, ficha, edición, fotos, borrado lógico; garantía automática (36 meses / 12 segunda mano) | |
+| **Inventario** por vivienda y estancia con totales; alta de viviendas y estancias | |
+| **Cron**: reintentos de OCR, avisos de garantía (30 días y día de caducidad) por email, limpieza | |
 
 ## Desarrollo local (Windows + XAMPP)
 
@@ -36,7 +41,9 @@ C:\xampp\php\php.exe -d extension=sodium -d extension=gd -d extension=intl -S lo
 
 - El cliente se registra en `http://localhost:8000/alta/BIENVENIDA`. Con `MAIL_DRIVER=log` los emails se escriben en `storage/logs/mail.log` y el enlace mágico aparece en pantalla.
 - Para probar otro tenant, usa `http://{slug}.localhost:8000` (Chrome resuelve `*.localhost` a 127.0.0.1).
-- Tests: `C:\xampp\php\php.exe -d extension=sodium vendor\bin\phpunit`
+- Tests: `C:\xampp\php\php.exe -d extension=sodium -d extension=gd -d extension=intl vendor\bin\phpunit`
+- OCR sin gastar: `OCR_PROVIDER=demo` en el `.env` devuelve un ticket de ejemplo (nunca en producción). Con `openai` hace falta `OPENAI_API_KEY`; sin clave, o al superar `OCR_MAX_PER_CLIENT_MONTH`, el cliente rellena los datos a mano.
+- Cron a mano: `C:\xampp\php\php.exe -d extension=sodium -d extension=intl bin\cron.php` (o `--force=warranty_alerts`). En el servidor: `* * * * * php /ruta/bin/cron.php >> /ruta/storage/logs/cron.log 2>&1`.
 
 ## Añadir un texto o un idioma
 

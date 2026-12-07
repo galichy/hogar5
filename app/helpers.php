@@ -80,3 +80,12 @@ function asset(string $path): string
     $v = is_file($file) ? substr((string) filemtime($file), -6) : '0';
     return '/assets/' . ltrim($path, '/') . '?v=' . $v;
 }
+
+/** Céntimos → texto editable en un <input> ("649,90"; con punto en inglés). */
+function money_input(int|string|null $cents): string
+{
+    if ($cents === null || $cents === '') {
+        return '';
+    }
+    return number_format((int) $cents / 100, 2, \App\Core\I18n\Translator::locale() === 'en' ? '.' : ',', '');
+}
