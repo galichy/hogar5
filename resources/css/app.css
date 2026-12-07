@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
+  details > summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200; }
+  .label { @apply mb-1 block text-sm font-medium text-slate-700; }
+  .input {
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900
+           placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30;
+  }
+  .input[aria-invalid="true"] { @apply border-red-400 ring-red-200; }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white
+           shadow-sm transition hover:brightness-110 active:brightness-95 disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-medium text-slate-700
+           ring-1 ring-slate-300 transition hover:bg-slate-50;
+  }
+  .btn-whatsapp {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 font-semibold text-white
+           transition hover:brightness-105;
+  }
+}

@@ -1,0 +1,94 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Modules\Client\Controllers;
+
+use App\Core\Auth\Auth;
+use App\Core\Database;
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\View;
+
+final class HomeController
+{
+    /** "/" -> inicio según el rol, o pantalla de acceso. */
+    public function root(Request $r): Response
+    {
+        return Response::redirect(Auth::check() ? Auth::homePath() : '/entrar');
+    }
+
+    public function home(Request $r): string
+    {
+        $tenant = tenant();
+        $clientId = Auth::clientId();
+        $profile = Database::one('SELECT * FROM client_profiles WHERE id = ? AND tenant_id = ?', [$clientId, $tenant->id]) ?? [];
+        $homes = (int) Database::value(
+            'SELECT COUNT(*) FROM homes WHERE tenant_id = ? AND client_id = ? AND deleted_at IS NULL',
+            [$tenant->id, $clientId]
+        );
+        $expiring = Database::all(
+            "SELECT id, name, effective_warranty_until, DATEDIFF(effective_warranty_until, CURRENT_DATE) AS days_left
+               FROM items
+              WHERE tenant_id = ? AND client_id = ? AND deleted_at IS NULL AND status = 'active'
+                AND effective_warranty_until BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL 60 DAY
+              ORDER BY effective_warranty_until LIMIT 5",
+            [$tenant->id, $clientId]
+        );
+
+        return View::render('client/home', [
+            'profile'  => $profile,
+            'homes'    => $homes,
+            'expiring' => $expiring,
+            'agent'    => $this->contact($profile),
+        ]);
+    }
+
+    public function help(Request $r): string
+    {
+        $profile = Database::one('SELECT * FROM client_profiles WHERE id = ?', [Auth::clientId()]) ?? [];
+        return View::render('client/help', ['agent' => $this->contact($profile)]);
+    }
+
+    /** Secciones de semanas siguientes del plan (inventario, bóveda, nuevo ticket). */
+    public function soon(Request $r): string
+    {
+        $section = match ($r->path) {
+            '/inventario' => 'inventory',
+            '/boveda'     => 'vault',
+            default       => 'ticket',
+        };
+        return View::render('client/coming_soon', ['section' => $section]);
+    }
+
+    /** Textos legales (los redacta el responsable del tratamiento: la correduría). */
+    public function legal(Request $r): string
+    {
+        $doc = match ($r->param('doc')) {
+            'condiciones' => 'terms',
+            'privacidad'  => 'privacy',
+            default       => throw new \App\Core\HttpException(404),
+        };
+        return View::render('legal/page', ['doc' => $doc]);
+    }
+
+    /**
+     * Contacto que ve el cliente: su mediador asignado si tiene teléfono;
+     * si no, los datos generales del tenant.
+     * @return array{name:string,phone:?string,whatsapp:?string,email:?string,hours:?string}
+     */
+    private function contact(array $profile): array
+    {
+        $t = tenant();
+        $agent = !empty($profile['agent_user_id'])
+            ? Database::one("SELECT first_name, last_name, phone, whatsapp, email FROM users WHERE id = ? AND tenant_id = ? AND status = 'active'",
+                [$profile['agent_user_id'], $t->id])
+            : null;
+        return [
+            'name'     => $agent ? trim($agent['first_name'] . ' ' . $agent['last_name']) : $t->displayName,
+            'phone'    => $agent['phone'] ?? null ?: $t->contactPhone,
+            'whatsapp' => $agent['whatsapp'] ?? null ?: ($t->contactWhatsapp ?: ($agent['phone'] ?? null ?: $t->contactPhone)),
+            'email'    => $agent['email'] ?? null ?: $t->contactEmail,
+            'hours'    => $t->contactHours,
+        ];
+    }
+}

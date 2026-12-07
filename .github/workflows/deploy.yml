@@ -1,0 +1,196 @@
+# =============================================================================
+# CI/CD — Gestor de Garantías del Hogar
+#
+#  * CI en cada push/PR: validación composer, lint PHP, tests.
+#  * Deploy automático al hacer push a `main` (o manual con workflow_dispatch).
+#
+# Método de despliegue: variable de repositorio DEPLOY_METHOD = ssh | sftp
+#   (Settings → Secrets and variables → Actions → Variables)
+#
+# Secrets necesarios:
+#   Modo ssh : SSH_HOST, SSH_PORT, SSH_USER, SSH_PRIVATE_KEY, DEPLOY_PATH
+#              (DEPLOY_PATH = raíz del repo clonado en el servidor, p.ej. /home/u123/apps/garantias)
+#   Modo sftp: SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD, SFTP_REMOTE_DIR,
+#              APP_URL, DEPLOY_TOKEN   (y DEPLOY_HOOK_ENABLED=true en el .env del servidor)
+#
+# El .env de producción vive SOLO en el servidor. storage/ nunca se toca.
+# =============================================================================
+name: CI / Deploy
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false      # nunca cortar un despliegue a medias
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  ci:
+    name: CI (lint + tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, gd, fileinfo, mbstring, sodium, intl
+          coverage: none
+          tools: composer:v2
+
+      - name: Validar composer.json
+        run: composer validate --no-check-publish
+
+      - name: Cache de Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock', 'composer.json') }}
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Lint PHP
+        run: |
+          find app bin public -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Comprobar nombres de migraciones
+        run: |
+          bad=$(ls database/migrations | grep -Ev '^[0-9]{3,}_[a-z0-9_]+\.sql$' || true)
+          if [ -n "$bad" ]; then echo "Migraciones con nombre inválido: $bad"; exit 1; fi
+
+      - name: Tests (PHPUnit)
+        run: |
+          if [ -f phpunit.xml ] || [ -f phpunit.xml.dist ]; then vendor/bin/phpunit; else echo "Sin phpunit.xml: se omiten tests"; fi
+
+  # ---------------------------------------------------------------------------
+  deploy-ssh:
+    name: Deploy (SSH / VPS)
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_METHOD == 'ssh'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Desplegar por SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 15m
+          script_stop: true
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.DEPLOY_PATH }}"
+
+            echo "==> Modo mantenimiento"
+            touch storage/maintenance.flag
+
+            echo "==> Backup de base de datos"
+            mkdir -p storage/backups
+            DB_HOST=$(grep -E '^DB_HOST=' .env | cut -d= -f2- | tr -d '"')
+            DB_PORT=$(grep -E '^DB_PORT=' .env | cut -d= -f2- | tr -d '"')
+            DB_NAME=$(grep -E '^DB_DATABASE=' .env | cut -d= -f2- | tr -d '"')
+            DB_USER=$(grep -E '^DB_USERNAME=' .env | cut -d= -f2- | tr -d '"')
+            DB_PASS=$(grep -E '^DB_PASSWORD=' .env | cut -d= -f2- | tr -d '"')
+            MYSQL_PWD="$DB_PASS" mysqldump -h "$DB_HOST" -P "${DB_PORT:-3306}" -u "$DB_USER" \
+              --single-transaction --routines --no-tablespaces "$DB_NAME" \
+              | gzip > "storage/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.gz"
+            ls -1t storage/backups/pre-deploy-*.sql.gz | tail -n +11 | xargs -r rm --   # conserva 10
+
+            echo "==> Actualizar código"
+            git fetch --prune origin main
+            git reset --hard origin/main
+
+            echo "==> Dependencias"
+            composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+            echo "==> Migraciones"
+            php bin/migrate.php
+
+            echo "==> Limpiar cachés"
+            find storage/cache -mindepth 1 ! -name '.gitkeep' -delete || true
+            # OPcache de PHP-FPM: recargar si hay permisos (VPS); en hosting compartido se ignora
+            (sudo -n systemctl reload php8.2-fpm 2>/dev/null || true)
+
+            echo "==> Permisos de storage"
+            for d in tickets polizas vault items reports brand cache tmp logs backups sessions; do
+              mkdir -p "storage/$d"
+              chmod 750 "storage/$d"
+              test -w "storage/$d" || { echo "storage/$d NO escribible"; exit 1; }
+            done
+            chmod 600 .env
+
+            rm -f storage/maintenance.flag
+            echo "==> Despliegue OK: $(git rev-parse --short HEAD)"
+
+  # ---------------------------------------------------------------------------
+  deploy-sftp:
+    name: Deploy (SFTP / hosting compartido)
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_METHOD == 'sftp'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, gd, fileinfo, mbstring, sodium
+          tools: composer:v2
+
+      - name: Build de producción (vendor sin dev)
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Instalar lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Subir ficheros (excluye .env, storage, .git)
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ secrets.SFTP_REMOTE_DIR }}
+        run: |
+          lftp -e "
+            set sftp:auto-confirm yes;
+            set net:max-retries 3;
+            set net:timeout 30;
+            open -u \"$SFTP_USER\",\"$SFTP_PASSWORD\" -p ${SFTP_PORT:-22} sftp://$SFTP_HOST;
+            mirror --reverse --delete --parallel=4 --verbose=1 \
+              --exclude-glob .git/ \
+              --exclude-glob .github/ \
+              --exclude-glob .env \
+              --exclude-glob .env.* \
+              --exclude-glob storage/ \
+              --exclude-glob tests/ \
+              --exclude-glob node_modules/ \
+              --exclude-glob docs/ \
+              ./ \"$SFTP_REMOTE_DIR\";
+            bye"
+
+      - name: Post-deploy (migraciones, caché, permisos)
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o response.json -w '%{http_code}' -X POST \
+                 -H "X-Deploy-Token: $DEPLOY_TOKEN" \
+                 "$APP_URL/deploy-hook.php")
+          # no imprimimos la respuesta completa en el log público: solo estado
+          echo "HTTP $code"
+          jq '{ok, migrations, storage, storage_outside_public, migration_error}' response.json || true
+          test "$code" = "200"
+          test "$(jq -r .ok response.json)" = "true"

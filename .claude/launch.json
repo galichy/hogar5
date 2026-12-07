@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "garantias-dev",
+      "runtimeExecutable": "C:/xampp/php/php.exe",
+      "runtimeArgs": ["-d", "extension=sodium", "-d", "extension=gd", "-d", "extension=intl", "-S", "localhost:8000", "-t", "public", "public/index.php"],
+      "port": 8000
+    }
+  ]
+}

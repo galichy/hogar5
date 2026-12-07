@@ -1,0 +1,48 @@
+# --- Secretos / configuración local ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/config/credentials/
+
+# --- Dependencias y compilados ---
+/vendor/
+/node_modules/
+/public/assets/build/
+
+# --- Datos de usuarios (RGPD): NUNCA en el repo ni sobrescritos por un deploy ---
+/storage/tickets/*
+/storage/polizas/*
+/storage/vault/*
+/storage/items/*
+/storage/reports/*
+/storage/brand/*
+/storage/cache/*
+/storage/tmp/*
+/storage/logs/*
+/storage/backups/*
+/storage/sessions/*
+/storage/maintenance.flag
+!/storage/**/.gitkeep
+
+# --- Tests / herramientas ---
+/.phpunit.cache/
+.phpunit.result.cache
+/coverage/
+
+# --- Sistema / IDE ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.log
+*.tmp
+*.bak
+*.sql.gz
+
+# --- Herramientas locales ---
+/tools/composer.phar
+/.claude/settings.local.json
