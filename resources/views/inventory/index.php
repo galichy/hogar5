@@ -25,6 +25,7 @@ $itemRow = static function (array $it): string {
   <p class="mt-1 text-4xl font-bold tracking-tight"><?= e(money($total, 'EUR', false)) ?></p>
   <?php if ($insured): ?>
     <p class="mt-2 text-sm text-white/80"><?= e(__('inventory.insured', ['amount' => money($insured, 'EUR', false)])) ?></p>
+    <?php if ($total > (int) $insured): ?><p class="mt-3 rounded-xl bg-white/15 px-3 py-2 text-sm">⚠️ <?= e(__('inventory.over_insured')) ?> <a href="/ayuda" class="font-semibold underline"><?= e(__('inventory.talk_agent')) ?></a></p><?php endif; ?>
   <?php endif; ?>
 </section>
 
@@ -71,6 +72,13 @@ $itemRow = static function (array $it): string {
     <div class="flex items-center justify-between"><h2 class="font-semibold"><?= e(__('inventory.unassigned')) ?></h2><span class="font-semibold text-primary"><?= e(money($unassigned['total'], 'EUR', false)) ?></span></div>
     <ul class="mt-2 divide-y divide-slate-50"><?php foreach ($unassigned['items'] as $it) { echo $itemRow($it); } ?></ul>
   </section>
+<?php endif; ?>
+
+<?php if (((int) ($profile['inventory_items_count'] ?? 0)) > 0): ?>
+  <a href="/inventario/informe.pdf" class="card mt-5 flex items-center gap-3">
+    <span class="text-2xl" aria-hidden="true">📄</span>
+    <span><span class="block font-semibold text-primary"><?= e(__('report.download')) ?></span><span class="block text-sm text-slate-600"><?= e(__('report.download_hint')) ?></span></span>
+  </a>
 <?php endif; ?>
 
 <details class="mt-5 rounded-2xl border-2 border-dashed border-slate-300 bg-white p-5">

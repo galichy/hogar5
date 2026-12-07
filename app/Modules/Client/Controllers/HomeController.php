@@ -46,7 +46,13 @@ final class HomeController
     public function help(Request $r): string
     {
         $profile = Database::one('SELECT * FROM client_profiles WHERE id = ?', [Auth::clientId()]) ?? [];
-        return View::render('client/help', ['agent' => $this->contact($profile)]);
+        $requests = Database::all(
+            "SELECT tr.uuid, tr.cause, tr.status, tr.created_at, i.name AS item_name FROM triage_requests tr
+               LEFT JOIN items i ON i.tenant_id = tr.tenant_id AND i.id = tr.item_id
+              WHERE tr.tenant_id = ? AND tr.client_id = ? ORDER BY tr.created_at DESC LIMIT 10",
+            [tenant()->id, Auth::clientId()]
+        );
+        return View::render('client/help', ['agent' => $this->contact($profile), 'requests' => $requests]);
     }
 
     /** Secciones de semanas siguientes del plan (inventario, bóveda, nuevo ticket). */
@@ -58,17 +64,6 @@ final class HomeController
             default       => 'ticket',
         };
         return View::render('client/coming_soon', ['section' => $section]);
-    }
-
-    /** Textos legales (los redacta el responsable del tratamiento: la correduría). */
-    public function legal(Request $r): string
-    {
-        $doc = match ($r->param('doc')) {
-            'condiciones' => 'terms',
-            'privacidad'  => 'privacy',
-            default       => throw new \App\Core\HttpException(404),
-        };
-        return View::render('legal/page', ['doc' => $doc]);
     }
 
     /**

@@ -48,7 +48,7 @@ $rows = array_filter([
 </section>
 
 <?php if (in_array($item['status'], ['active', 'broken'], true)): ?>
-  <a href="/ayuda" class="mt-4 flex items-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 bg-white p-4">
+  <a href="/averia?articulo=<?= e($item['uuid']) ?>" class="mt-4 flex items-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 bg-white p-4">
     <span class="text-2xl" aria-hidden="true">🛠️</span>
     <span class="text-sm"><span class="block font-semibold"><?= e(__('home.broken_title')) ?></span><?= e(__('item.broken_hint')) ?></span>
   </a>

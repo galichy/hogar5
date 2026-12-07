@@ -25,7 +25,7 @@ final class Router
 
     private function add(string $method, string $path, array|callable $handler, array $opts): void
     {
-        $regex = preg_replace('#\{([a-z_]+)\}#', '(?P<$1>[A-Za-z0-9_-]+)', rtrim($path, '/') ?: '/');
+        $regex = preg_replace('#\{([a-z_]+)\}#', '(?P<$1>[A-Za-z0-9_.-]+)', rtrim($path, '/') ?: '/');
         $this->routes[] = ['method' => $method, 'regex' => '#^' . $regex . '$#', 'handler' => $handler, 'opts' => $opts];
     }
 

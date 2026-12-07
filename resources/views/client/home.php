@@ -35,7 +35,7 @@ $wa = whatsapp_url($agent['whatsapp'], $waText);
   </section>
 <?php endif; ?>
 
-<a href="/ayuda" class="mt-5 flex items-center gap-4 rounded-2xl border-2 border-dashed border-primary/30 bg-white p-5">
+<a href="/averia" class="mt-5 flex items-center gap-4 rounded-2xl border-2 border-dashed border-primary/30 bg-white p-5">
   <span class="text-3xl" aria-hidden="true">🛠️</span>
   <span><span class="block font-semibold"><?= e(__('home.broken_title')) ?></span><span class="block text-sm text-slate-600"><?= e(__('home.broken_text')) ?></span></span>
 </a>

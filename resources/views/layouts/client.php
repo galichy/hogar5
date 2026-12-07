@@ -25,6 +25,7 @@ $nav = [
       <div class="absolute right-0 mt-2 w-64 rounded-2xl bg-white p-4 shadow-lg ring-1 ring-slate-200">
         <p class="mb-3 truncate text-sm text-slate-500"><?= e(auth_user()['email'] ?? '') ?></p>
         <div class="mb-4"><?= $this->partial('lang_switcher') ?></div>
+        <a href="/ajustes" class="mb-2 block rounded-xl px-4 py-2 text-center text-sm font-medium text-primary ring-1 ring-slate-200 hover:bg-slate-50"><?= e(__('settings.title')) ?></a>
         <form method="post" action="/salir"><?= csrf_field() ?>
           <button class="w-full rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200"><?= e(__('nav.logout')) ?></button>
         </form>

@@ -75,20 +75,40 @@
   }
   document.querySelectorAll("input[type=file][data-compress]").forEach(function (input) {
     input.addEventListener("change", function () {
-      var file = input.files && input.files[0];
-      if (!file) return;
+      var files = Array.prototype.slice.call(input.files || []);
+      if (!files.length) return;
       var form = input.form;
+      var auto = input.hasAttribute("data-autosubmit");
       var status = form && form.querySelector("[data-upload-status]");
-      if (status) status.classList.remove("hidden");
-      // solo se envía el input elegido
-      form.querySelectorAll("input[type=file]").forEach(function (o) { if (o !== input) o.disabled = true; });
-      compress(file).then(function (out) {
-        if (out !== file) {
+      if (auto) {
+        if (status) status.classList.remove("hidden");
+        // solo se envía el input elegido
+        form.querySelectorAll("input[type=file]").forEach(function (o) { if (o !== input) o.disabled = true; });
+      }
+      Promise.all(files.map(compress)).then(function (out) {
+        if (out.some(function (f, i) { return f !== files[i]; })) {
           var dt = new DataTransfer();
-          dt.items.add(out);
+          out.forEach(function (f) { dt.items.add(f); });
           input.files = dt.files;
         }
-        if (input.hasAttribute("data-autosubmit")) form.submit();
+        if (auto) form.submit();
+      });
+    });
+  });
+  // Al volver atrás (bfcache) reactivar los inputs desactivados
+  window.addEventListener("pageshow", function () {
+    document.querySelectorAll("input[type=file][disabled]").forEach(function (o) { o.disabled = false; });
+    document.querySelectorAll("[data-upload-status]").forEach(function (s) { s.classList.add("hidden"); });
+  });
+
+  // --- Filtro de listas (buscador del triaje) ---
+  document.querySelectorAll("[data-filter-list]").forEach(function (input) {
+    var list = document.querySelector(input.getAttribute("data-filter-list"));
+    if (!list) return;
+    input.addEventListener("input", function () {
+      var q = input.value.trim().toLowerCase();
+      list.querySelectorAll("[data-filter-text]").forEach(function (li) {
+        li.hidden = q !== "" && li.getAttribute("data-filter-text").indexOf(q) === -1;
       });
     });
   });

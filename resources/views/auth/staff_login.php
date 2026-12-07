@@ -12,4 +12,5 @@
   </div>
   <button class="btn-primary w-full"><?= e(__('auth.login')) ?></button>
 </form>
+<p class="mt-4 text-center text-sm"><a href="/gestion/recuperar" class="text-primary hover:underline"><?= e(__('auth.reset.link')) ?></a></p>
 <p class="mt-8 text-center text-sm"><a href="/entrar" class="text-slate-500 hover:text-primary"><?= e(__('auth.client_link')) ?></a></p>

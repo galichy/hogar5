@@ -59,8 +59,24 @@ final class DashboardController
         }
         unset($c);
 
+        $kpi['underinsured'] = (int) Database::value(
+            "SELECT COUNT(DISTINCT a.client_id) FROM underinsurance_alerts a JOIN client_profiles cp ON cp.tenant_id = a.tenant_id AND cp.id = a.client_id
+              WHERE a.tenant_id = ? AND a.status IN ('open','contacted') $scope",
+            [$tenant->id]
+        );
+        $requests = Database::all(
+            "SELECT tr.uuid, tr.cause, tr.status, tr.created_at, u.first_name, u.last_name, i.name AS item_name
+               FROM triage_requests tr
+               JOIN client_profiles cp ON cp.tenant_id = tr.tenant_id AND cp.id = tr.client_id
+               JOIN users u ON u.tenant_id = cp.tenant_id AND u.id = cp.user_id
+               LEFT JOIN items i ON i.tenant_id = tr.tenant_id AND i.id = tr.item_id
+              WHERE tr.tenant_id = ? AND tr.status IN ('new','in_progress') $scope
+              ORDER BY tr.created_at DESC LIMIT 8",
+            [$tenant->id]
+        );
+
         return View::render('broker/dashboard', [
-            'kpi' => $kpi, 'clients' => $clients, 'codes' => $codes, 'isAgent' => $isAgent,
+            'kpi' => $kpi, 'clients' => $clients, 'codes' => $codes, 'isAgent' => $isAgent, 'requests' => $requests,
         ]);
     }
 }

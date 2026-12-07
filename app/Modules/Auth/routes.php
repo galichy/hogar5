@@ -23,6 +23,9 @@ return static function (Router $r): void {
     $r->get('/gestion/2fa/configurar', [S::class, 'showSetup']);
     $r->post('/gestion/2fa/configurar', [S::class, 'confirmSetup']);
 
+    $r->get('/gestion/recuperar', [P::class, 'forgot'], ['auth' => 'guest']);
+    $r->post('/gestion/recuperar', [P::class, 'sendReset'], ['auth' => 'guest']);
+
     // Fijar contraseña (enlace de un solo uso)
     $r->get('/clave/{token}', [P::class, 'show']);
     $r->post('/clave/{token}', [P::class, 'store']);

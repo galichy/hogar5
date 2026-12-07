@@ -21,5 +21,6 @@ final class InventoryService
               WHERE cp.tenant_id = ? AND cp.id = ?",
             [$tenantId, $clientId]
         );
+        \App\Modules\Broker\Services\UnderinsuranceService::check($tenantId, $clientId);
     }
 }

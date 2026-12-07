@@ -38,4 +38,31 @@ final class Crypto
         $plain = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         return [$plain, hash('sha256', $plain)];
     }
+
+    /** Firma un dato con caducidad (enlaces compartibles, p. ej. WhatsApp 72 h). */
+    public static function sign(string $payload, int $ttl): string
+    {
+        $data = rtrim(strtr(base64_encode($payload . "|" . (time() + $ttl)), "+/", "-_"), "=");
+        return $data . "." . self::mac($data);
+    }
+
+    /** Devuelve el dato firmado si la firma es válida y no ha caducado. */
+    public static function verify(string $token): ?string
+    {
+        [$data, $mac] = array_pad(explode(".", $token, 2), 2, "");
+        if ($data === "" || !hash_equals(self::mac($data), $mac)) {
+            return null;
+        }
+        $raw = (string) base64_decode(strtr($data, "-_", "+/"), true);
+        $pos = strrpos($raw, "|");
+        if ($pos === false || (int) substr($raw, $pos + 1) < time()) {
+            return null;
+        }
+        return substr($raw, 0, $pos);
+    }
+
+    private static function mac(string $data): string
+    {
+        return rtrim(strtr(base64_encode(hash_hmac("sha256", "sig:" . $data, self::key(), true)), "+/", "-_"), "=");
+    }
 }

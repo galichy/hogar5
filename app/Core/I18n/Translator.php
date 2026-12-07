@@ -83,7 +83,7 @@ final class Translator
     }
 
     /** @return string[] */
-    private static function chain(string $locale): array
+    public static function chain(string $locale): array
     {
         $chain = [$locale];
         if ($parent = self::LOCALES[$locale][2] ?? null) {

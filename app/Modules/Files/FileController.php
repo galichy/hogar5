@@ -61,12 +61,29 @@ final class FileController
             return false;
         }
         $cp = Database::one(
-            'SELECT share_inventory_with_broker, agent_user_id FROM client_profiles WHERE user_id = ? AND tenant_id = ?',
-            [$file['owner_user_id'], $file['tenant_id']]
+            "SELECT id, share_inventory_with_broker, agent_user_id FROM client_profiles WHERE user_id = ? AND tenant_id = ?",
+            [$file["owner_user_id"], $file["tenant_id"]]
         );
-        if (!$cp || !(int) $cp['share_inventory_with_broker']) {
+        if (!$cp || ($user["role"] === "tenant_agent" && (int) $cp["agent_user_id"] !== (int) $user["id"])) {
             return false;
         }
-        return $user['role'] === 'tenant_admin' || (int) $cp['agent_user_id'] === (int) $user['id'];
+        if ((int) $cp["share_inventory_with_broker"]) {
+            return true;
+        }
+        // Sin consentimiento general: solo lo que el cliente le ha enviado o le
+        // corresponde (fotos de un parte, ticket del artículo averiado, póliza).
+        if (in_array($file["kind"], ["damage_photo", "policy"], true)) {
+            return true;
+        }
+        if ($file["kind"] === "receipt") {
+            return (bool) Database::value(
+                "SELECT 1 FROM triage_requests tr
+                   JOIN items i ON i.tenant_id = tr.tenant_id AND i.id = tr.item_id
+                   JOIN receipts r ON r.tenant_id = i.tenant_id AND r.id = i.receipt_id
+                  WHERE tr.tenant_id = ? AND tr.client_id = ? AND r.file_id = ? LIMIT 1",
+                [$file["tenant_id"], $cp["id"], $file["id"]]
+            );
+        }
+        return false;
     }
 }

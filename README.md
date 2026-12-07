@@ -3,22 +3,28 @@
 SaaS multi-tenant (PHP 8.2 + MySQL/MariaDB + PWA) que los mediadores de seguros regalan a sus clientes de pólizas de Hogar.
 Diseño completo: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Idiomas: es, ca, va, eu, gl, en, fr.
 
-## Estado (Fase 1 · semana 2)
+## Estado (Fase 1 · semana 3)
 
-| Hecho | Pendiente (semana 3) |
+| Hecho | Pendiente |
 |---|---|
-| Núcleo MVC propio (router, vistas, CSRF, sesiones, rate limit) | Triaje "Se ha estropeado" (garantía / seguro / SAT) |
-| Resolución de tenant (dominio, subdominio, código, sesión) y marca blanca por variables CSS | Bóveda de documentos con recordatorios |
-| Multi-idioma (7 idiomas) con plurales y negociación por navegador | PDF pericial del inventario |
-| Alta del cliente `/alta/{codigo}` + magic link + evento facturable | Ficha de cliente e infraseguro en el panel del mediador |
-| Acceso del mediador con contraseña + TOTP obligatorio | Recuperación de contraseña desde la web |
-| Panel del mediador: KPIs, clientes, códigos y QR de captación | Textos legales (los redacta la correduría) |
-| PWA: manifest e iconos por tenant, service worker, instalación | Push / WhatsApp en los avisos (hoy solo email) |
+| Núcleo MVC propio (router, vistas, CSRF, sesiones, rate limit) | Push / WhatsApp en los avisos (hoy solo email) |
+| Resolución de tenant (dominio, subdominio, código, sesión) y marca blanca por variables CSS | Revisión legal de los borradores de condiciones y privacidad |
+| Multi-idioma (7 idiomas) con plurales y negociación por navegador | Despliegue en producción (cron, correo SMTP, copias) |
+| Alta del cliente `/alta/{codigo}` + magic link + evento facturable | |
+| Acceso del mediador con contraseña + TOTP obligatorio; **recuperación de contraseña** `/gestion/recuperar` | |
+| Panel del mediador: KPIs, clientes, códigos y QR de captación | |
+| PWA: manifest e iconos por tenant, service worker, instalación | |
 | **Tickets**: foto (comprimida en el móvil) o PDF → OCR (OpenAI) → revisión → artículos | |
 | **Ficheros privados** fuera de `public/`, WebP + miniatura, servidos por `/f/{uuid}` con control de acceso | |
 | **Artículos**: alta manual, ficha, edición, fotos, borrado lógico; garantía automática (36 meses / 12 segunda mano) | |
 | **Inventario** por vivienda y estancia con totales; alta de viviendas y estancias | |
-| **Cron**: reintentos de OCR, avisos de garantía (30 días y día de caducidad) por email, limpieza | |
+| **Avería** `/averia`: artículo → causa → servicio técnico si está en garantía, o solicitud al mediador con fotos; enlace firmado `/s/{token}` (72 h) para WhatsApp | |
+| **Bóveda** `/boveda`: pólizas y documentos con vencimiento y recordatorio por email | |
+| **Informe PDF** del inventario (cliente y mediador) con fotos, anexo de tickets y huella SHA-256 | |
+| **Panel**: ficha de cliente (póliza, agregados, artículos solo con consentimiento), solicitudes, **infraseguro** con conversión y prima | |
+| **Textos legales** editables por la correduría `/gestion/legal` (por idioma, con borrador de partida) | |
+| **Ajustes del cliente** `/ajustes`: teléfono y consentimiento para compartir el inventario (queda registrado) | |
+| **Cron**: reintentos de OCR, avisos de garantía, recordatorios de bóveda, recálculo de infraseguro, limpieza | |
 
 ## Desarrollo local (Windows + XAMPP)
 

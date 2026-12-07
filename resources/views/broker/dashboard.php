@@ -1,5 +1,5 @@
 <?php
-/** @var array $kpi @var array $clients @var array $codes @var bool $isAgent */
+/** @var array $kpi @var array $clients @var array $codes @var bool $isAgent @var array $requests */
 use App\Core\I18n\Fmt;
 use App\Core\I18n\Translator;
 
@@ -9,6 +9,7 @@ $cards = [
     ['broker.new_month', '+' . Fmt::number((int) ($kpi['new_month'] ?? 0))],
     ['broker.pending', Fmt::number((int) ($kpi['pending'] ?? 0))],
     ['broker.inventory', money($kpi['inventory'] ?? 0, 'EUR', false)],
+    ['broker.underinsured', Fmt::number((int) ($kpi['underinsured'] ?? 0)), '/gestion/infraseguro'],
 ];
 $statusCls = ['active' => 'bg-emerald-100 text-emerald-800', 'pending' => 'bg-amber-100 text-amber-800', 'disabled' => 'bg-slate-200 text-slate-600'];
 ?>
@@ -17,14 +18,28 @@ $statusCls = ['active' => 'bg-emerald-100 text-emerald-800', 'pending' => 'bg-am
   <?php if ($isAgent): ?><p class="text-sm text-slate-500"><?= e(__('broker.agent_scope')) ?></p><?php endif; ?>
 </div>
 
-<section class="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4" aria-label="KPI">
-  <?php foreach ($cards as [$label, $value]): ?>
-    <div class="card">
+<section class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5" aria-label="KPI">
+  <?php foreach ($cards as $card): [$label, $value] = $card; $href = $card[2] ?? null; ?>
+    <<?= $href ? 'a href="' . $href . '"' : 'div' ?> class="card block<?= $href ? ' hover:ring-primary' : '' ?>">
       <p class="text-sm text-slate-500"><?= e(__($label)) ?></p>
-      <p class="mt-1 text-2xl font-bold tabular-nums"><?= e($value) ?></p>
-    </div>
+      <p class="mt-1 text-2xl font-bold tabular-nums<?= $href && $value !== '0' ? ' text-amber-600' : '' ?>"><?= e($value) ?></p>
+    </<?= $href ? 'a' : 'div' ?>>
   <?php endforeach; ?>
 </section>
+
+<?php if ($requests): ?>
+<section class="card mt-8">
+  <div class="flex items-center justify-between"><h2 class="text-lg font-semibold"><?= e(__('broker.open_requests')) ?></h2><a class="text-sm text-primary" href="/gestion/solicitudes"><?= e(__('broker.see_all')) ?> →</a></div>
+  <ul class="mt-3 divide-y divide-slate-100">
+    <?php foreach ($requests as $q): ?>
+      <li><a href="/gestion/solicitudes/<?= e($q['uuid']) ?>" class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm hover:text-primary">
+        <span><span class="mr-1 inline-block h-2 w-2 rounded-full <?= $q['status'] === 'new' ? 'bg-red-500' : 'bg-amber-500' ?>"></span><strong><?= e(trim($q['first_name'] . ' ' . $q['last_name'])) ?></strong> · <?= e($q['item_name'] ?? __('triage.no_item')) ?> · <?= e(__('triage.cause.' . $q['cause'])) ?></span>
+        <span class="text-slate-500"><?= e(Fmt::date($q['created_at'])) ?></span>
+      </a></li>
+    <?php endforeach; ?>
+  </ul>
+</section>
+<?php endif; ?>
 
 <section class="card mt-8 overflow-hidden p-0">
   <h2 class="px-5 pt-5 text-lg font-semibold"><?= e(__('broker.recent')) ?></h2>
@@ -46,7 +61,7 @@ $statusCls = ['active' => 'bg-emerald-100 text-emerald-800', 'pending' => 'bg-am
       <tbody class="divide-y divide-slate-100">
       <?php foreach ($clients as $c): ?>
         <tr>
-          <td class="px-5 py-3"><p class="font-medium"><?= e(trim($c['first_name'] . ' ' . $c['last_name'])) ?></p><p class="text-xs text-slate-500"><?= e($c['email']) ?></p></td>
+          <td class="px-5 py-3"><a class="font-medium text-primary hover:underline" href="/gestion/clientes/<?= (int) $c['id'] ?>"><?= e(trim($c['first_name'] . ' ' . $c['last_name'])) ?></a><p class="text-xs text-slate-500"><?= e($c['email']) ?></p></td>
           <td class="px-3 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-medium <?= $statusCls[$c['status']] ?? '' ?>"><?= e(__('broker.status.' . $c['status'])) ?></span></td>
           <td class="px-3 py-3 tabular-nums text-slate-600"><?= e(Fmt::date($c['created_at'])) ?></td>
           <td class="px-3 py-3 text-right tabular-nums"><?= e(money($c['inventory_total_cents'], 'EUR', false)) ?></td>

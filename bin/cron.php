@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Cada tarea decide si le toca según scheduled_runs; un bloqueo de MySQL
  * (GET_LOCK) evita dos ejecuciones simultáneas.
  *   php bin/cron.php                 ejecuta lo que toque
- *   php bin/cron.php --force=tarea   fuerza una tarea (ocr_retry | warranty_alerts | purge)
+ *   php bin/cron.php --force=tarea   fuerza una tarea (ocr_retry | warranty_alerts | vault_reminders | underinsurance | purge)
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -18,8 +18,10 @@ if (PHP_SAPI !== 'cli') {
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Core\Database;
+use App\Modules\Broker\Services\UnderinsuranceService;
 use App\Modules\Notifications\WarrantyAlerts;
 use App\Modules\Receipts\Services\ReceiptService;
+use App\Modules\Vault\VaultService;
 
 $force = null;
 foreach ($argv as $a) {
@@ -58,6 +60,16 @@ $tasks = [
     'warranty_alerts' => [
         'due' => static fn (?string $last) => (int) date('G') >= 9 && ($last === null || substr($last, 0, 10) < date('Y-m-d')),
         'run' => static fn (): string => WarrantyAlerts::run() . ' email(s)',
+    ],
+    // Recordatorios de vencimiento de documentos de la bóveda (póliza, certificados…)
+    'vault_reminders' => [
+        'due' => static fn (?string $last) => (int) date('G') >= 9 && ($last === null || substr($last, 0, 10) < date('Y-m-d')),
+        'run' => static fn (): string => VaultService::sendReminders() . ' email(s)',
+    ],
+    // Infraseguro: revisión nocturna (además del recálculo al tocar el inventario)
+    'underinsurance' => [
+        'due' => static fn (?string $last) => (int) date('G') >= 2 && ($last === null || substr($last, 0, 10) < date('Y-m-d')),
+        'run' => static fn (): string => UnderinsuranceService::checkAll() . ' cliente(s)',
     ],
     // Limpieza: contadores de rate limit caducados y tokens usados/caducados
     'purge' => [
