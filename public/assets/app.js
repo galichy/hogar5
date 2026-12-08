@@ -134,6 +134,11 @@
     });
   });
 
+  // --- Imprimir (tarjetas de bonos) ---
+  document.querySelectorAll('[data-print]').forEach(function (b) {
+    b.addEventListener('click', function () { window.print(); });
+  });
+
   // --- Evitar doble envío de formularios ---
   document.addEventListener('submit', function (e) {
     if (e.defaultPrevented) return;

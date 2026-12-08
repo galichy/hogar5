@@ -3,7 +3,7 @@
 SaaS multi-tenant (PHP 8.2 + MySQL/MariaDB + PWA) que los mediadores de seguros regalan a sus clientes de pólizas de Hogar.
 Diseño completo: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Idiomas: es, ca, va, eu, gl, en, fr.
 
-## Estado (Fase 1 · semana 4: lista para el piloto)
+## Estado (Fase 1 · semana 5: bonos regalo y Premium)
 
 | Hecho | Pendiente |
 |---|---|
@@ -25,6 +25,7 @@ Diseño completo: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Idiomas: es, ca,
 | **Textos legales** editables por la correduría `/gestion/legal` (por idioma, con borrador de partida) | |
 | **Ajustes del cliente** `/ajustes`: teléfono y consentimiento para compartir el inventario (queda registrado) | |
 | **Mantenimiento** `/mantenimiento`: tareas puntuales o periódicas (caldera, filtros, detectores…), ligadas o no a un artículo, con aviso por email y reprogramación al marcarlas hechas | |
+| **Bonos regalo y Premium** `/gestion/bonos`: el mediador genera bonos de un solo uso (uno por cliente, con QR, impresión y envío por WhatsApp); el cliente los canjea en `/bono/{codigo}` (alta nueva o cuenta existente) y obtiene N meses de Premium «regalo de…» con su valor de venta al público; renovación de 12 meses desde la ficha o el panel de bonos | Pago directo (Stripe) para el canal B2C |
 | **Cron**: reintentos de OCR, avisos de garantía, recordatorios de bóveda y de mantenimiento, recálculo de infraseguro, limpieza | |
 | **Tests de integración** contra MariaDB (también en el CI): aislamiento entre tenants y PDF de 50 artículos en < 20 s | |
 | **Diagnóstico** `php bin/doctor.php [--mail=…]`: revisa PHP, `.env`, BD, almacenamiento, correo, OCR, cron y datos del tenant | |

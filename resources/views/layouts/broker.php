@@ -8,6 +8,7 @@ $nav = [
     ['/gestion/clientes', 'broker.nav.clients'],
     ['/gestion/solicitudes', 'broker.nav.requests'],
     ['/gestion/infraseguro', 'broker.nav.underinsurance'],
+    ['/gestion/bonos', 'voucher.nav'],
 ];
 if (($u['role'] ?? '') !== 'tenant_agent') {
     $nav[] = ['/gestion/legal', 'broker.nav.legal'];

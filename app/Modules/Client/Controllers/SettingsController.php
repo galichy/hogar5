@@ -18,7 +18,11 @@ final class SettingsController
 {
     public function show(Request $r): string
     {
-        return View::render('client/settings', ['cp' => $this->profile(), 'user' => Auth::user()]);
+        $cp = $this->profile();
+        return View::render('client/settings', [
+            'cp' => $cp, 'user' => Auth::user(),
+            'premium' => \App\Modules\Vouchers\VoucherService::status(tenant()->id, (int) $cp['id']),
+        ]);
     }
 
     public function update(Request $r): Response

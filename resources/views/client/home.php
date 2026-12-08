@@ -1,5 +1,5 @@
 <?php
-/** @var array $profile @var int $homes @var array $expiring @var array $maintenance @var array $agent */
+/** @var array $profile @var int $homes @var array $expiring @var array $maintenance @var array $premium @var array $agent */
 use App\Core\I18n\Fmt;
 
 $this->layout('client', ['title' => __('nav.home')]);
@@ -15,6 +15,8 @@ $wa = whatsapp_url($agent['whatsapp'], $waText);
   <p class="mt-1 text-4xl font-bold tracking-tight" data-inventory-total><?= e(money($profile['inventory_total_cents'] ?? 0, 'EUR', false)) ?></p>
   <p class="mt-2 text-sm text-white/80"><?= e(__n('home.items', $items, ['n' => Fmt::number($items)])) ?> · <?= e(__n('home.homes', $homes, ['n' => Fmt::number($homes)])) ?></p>
 </section>
+
+<?= $this->partial('premium_badge', ['premium' => $premium]) ?>
 
 <?php if ($items === 0): ?>
   <section class="card mt-5">

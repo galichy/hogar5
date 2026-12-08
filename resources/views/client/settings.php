@@ -1,9 +1,11 @@
 <?php
-/** @var array $cp @var array $user */
+/** @var array $cp @var array $user @var array $premium */
 $this->layout('client', ['title' => __('settings.title')]);
 $shared = (bool) $cp['share_inventory_with_broker'];
 ?>
 <h1 class="mt-2 text-2xl font-bold"><?= e(__('settings.title')) ?></h1>
+<?= $this->partial('premium_badge', ['premium' => $premium]) ?>
+<p class="mt-2 text-sm"><a class="text-primary underline" href="/bono"><?= e(__('premium.have_code')) ?></a></p>
 <form method="post" action="/ajustes" class="mt-5 space-y-5">
   <?= csrf_field() ?>
   <section class="card space-y-3">

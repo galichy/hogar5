@@ -7,6 +7,7 @@ use App\Core\Database;
 use App\Core\I18n\Translator;
 use App\Core\Tenant\Tenant;
 use App\Modules\Billing\Lifecycle;
+use App\Modules\Vouchers\VoucherService;
 use Ramsey\Uuid\Uuid;
 
 final class SignupService
@@ -62,10 +63,14 @@ final class SignupService
         return [$d, $err];
     }
 
-    /** Crea usuario + perfil + vivienda por defecto + consentimientos + evento 'registered'. */
-    public static function register(Tenant $tenant, array $code, array $d, string $ip, string $ua): array
+    /**
+     * Crea usuario + perfil + vivienda por defecto + consentimientos + evento 'registered'.
+     * Se entra con un código de captación ($code) o con un bono regalo ($voucher), que
+     * se canjea en la misma transacción (si otro lo canjeó a la vez, no se crea nada).
+     */
+    public static function register(Tenant $tenant, ?array $code, array $d, string $ip, string $ua, ?array $voucher = null): array
     {
-        return Database::transaction(function () use ($tenant, $code, $d, $ip, $ua): array {
+        return Database::transaction(function () use ($tenant, $code, $d, $ip, $ua, $voucher): array {
             $userId = Database::insert('users', [
                 'uuid'       => Uuid::uuid4()->toString(),
                 'tenant_id'  => $tenant->id,
@@ -81,8 +86,8 @@ final class SignupService
             $clientId = Database::insert('client_profiles', [
                 'tenant_id'                   => $tenant->id,
                 'user_id'                     => $userId,
-                'agent_user_id'               => $code['agent_user_id'] ?: null,
-                'invite_code_id'              => $code['id'],
+                'agent_user_id'               => ($code['agent_user_id'] ?? null) ?: ($voucher['agent_user_id'] ?? null) ?: null,
+                'invite_code_id'              => $code['id'] ?? null,
                 'share_inventory_with_broker' => $d['share'] ? 1 : 0,
             ]);
 
@@ -115,8 +120,16 @@ final class SignupService
                 ]);
             }
 
-            Database::exec('UPDATE invite_codes SET uses_count = uses_count + 1 WHERE id = ?', [$code['id']]);
-            Lifecycle::record($tenant->id, $clientId, 'registered', 'self_signup', (int) $code['id'], $userId);
+            if ($code) {
+                Database::exec('UPDATE invite_codes SET uses_count = uses_count + 1 WHERE id = ?', [$code['id']]);
+                Lifecycle::record($tenant->id, $clientId, 'registered', 'self_signup', (int) $code['id'], $userId);
+            } else {
+                Lifecycle::record($tenant->id, $clientId, 'registered', 'voucher', null, $userId, null,
+                    ['voucher_id' => (int) $voucher['id'], 'code' => $voucher['code']]);
+            }
+            if ($voucher) {
+                VoucherService::redeem($tenant->id, $voucher, $clientId, $userId);
+            }
 
             return Database::one('SELECT * FROM users WHERE id = ?', [$userId]) ?? [];
         });

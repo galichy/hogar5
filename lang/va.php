@@ -146,4 +146,21 @@ return [
     'maint.mark_done' => 'Fet',
     'mail.maint.tip' => 'Un bon manteniment allarga la vida dels teus aparells i evita avaries i sinistres. Quan ho faces, marca-ho com a fet en l\'app.',
     'mail.maint.button' => 'Vore el meu manteniment',
+
+    // --- Semana 5: bonos regalo y Premium ---
+    'voucher.redeem_before' => 'Activa\'l abans del :date',
+    'voucher.benefit1' => 'Tiquets i garanties sempre a mà, amb avís abans que caduquen',
+    'voucher.have_account' => 'Ja tens compte? Escriu el mateix correu i el regal s\'afegirà a este.',
+    'voucher.already_used' => 'Este bo ja s\'ha utilitzat.',
+    'voucher.invalid_text' => 'Este codi no existix, ja s\'ha utilitzat o ha caducat. Revisa que estiga ben escrit o demana\'n un altre al teu mediador.',
+    'voucher.broker_intro' => 'Regala Premium (preu públic :price/any) als teus clients: un bo per client, d\'un sol ús. Queden assignats a tu i els pots renovar quan vulgues.',
+    'voucher.revoke_confirm' => 'Vols anul·lar este bo? Ja no es podrà bescanviar.',
+    'voucher.recipients_hint' => 'Es crea un bo per nom. El nom ix en la targeta impresa i en la teua llista. Si ho deixes buit, s\'utilitza la quantitat.',
+    'voucher.err.count' => 'Pots crear entre 1 i :max bons alhora.',
+    'voucher.enter_text' => 'Escriu el codi que apareix en la teua targeta.',
+    'voucher.enter_title' => 'Activa el teu bo regal',
+    'voucher.scan' => 'Escaneja el codi QR o entra en el web i escriu el teu codi:',
+    'voucher.wa_text' => '🎁 :sponsor et regala :n mesos de :product Premium (valorat en :value). Activa\'l ací: :url',
+    'premium.expired' => 'Va acabar el :date. Demana al teu mediador que el renove.',
+    'premium.have_code' => 'Tens un bo regal? Activa\'l ací',
 ];

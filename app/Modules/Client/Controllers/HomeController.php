@@ -39,6 +39,7 @@ final class HomeController
             'profile'  => $profile,
             'homes'    => $homes,
             'expiring' => $expiring,
+            'premium'  => \App\Modules\Vouchers\VoucherService::status($tenant->id, (int) $clientId),
             'maintenance' => \App\Modules\Maintenance\MaintenanceService::list($tenant->id, (int) $clientId, 30),
             'agent'    => $this->contact($profile),
         ]);

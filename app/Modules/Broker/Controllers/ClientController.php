@@ -89,6 +89,7 @@ final class ClientController
             'byCat'    => $byCat,
             'items'    => $items,
             'shared'   => $shared,
+            'premium'  => \App\Modules\Vouchers\VoucherService::status($t->id, $clientId),
             'alerts'   => Database::all("SELECT * FROM underinsurance_alerts WHERE tenant_id = ? AND client_id = ? AND status IN ('open','contacted') ORDER BY level DESC", [$t->id, $clientId]),
             'requests' => Database::all(
                 'SELECT tr.uuid, tr.cause, tr.status, tr.created_at, i.name AS item_name FROM triage_requests tr

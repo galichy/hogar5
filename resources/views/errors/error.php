@@ -2,7 +2,7 @@
 /** @var int $status @var string $detail */
 use App\Core\App;
 
-$known = [403, 404, 405, 419, 500, 503];
+$known = [403, 404, 405, 419, 429, 500, 503];
 $msg = __('error.' . (in_array($status, $known, true) ? $status : 500));
 if (App::$tenant === null): ?>
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= (int) $status ?></title></head>

@@ -2,7 +2,7 @@
 /**
  * Ficha del cliente para el mediador.
  * @var array $cp @var array $byRoom @var array $byCat @var array $items @var bool $shared @var array $alerts
- * @var array $requests @var array $docs @var array $agents @var bool $isAdmin
+ * @var array $requests @var array $docs @var array $agents @var bool $isAdmin @var array $premium
  */
 use App\Core\I18n\Fmt;
 use App\Modules\Items\Services\WarrantyService;
@@ -101,6 +101,19 @@ $wa = whatsapp_url($cp['whatsapp'] ?: $cp['phone'], __('triage.wa_reply', ['name
   </div>
 
   <aside class="space-y-6">
+    <?php if ($premium['state'] !== 'none'): ?>
+      <section class="card">
+        <h2 class="font-semibold">⭐ <?= e(__('premium.title')) ?></h2>
+        <p class="mt-1 text-sm <?= $premium['state'] === 'active' ? 'text-slate-600' : 'text-red-700' ?>">
+          <?= e(__($premium['state'] === 'active' ? 'voucher.ends_on' : 'voucher.ended_on', ['date' => \App\Core\I18n\Fmt::date($premium['ends_on'])])) ?>
+          <?php if ($premium['sponsor']): ?> · <?= e(__('premium.gift_of', ['sponsor' => $premium['sponsor']])) ?><?php endif; ?>
+        </p>
+        <form method="post" action="/gestion/clientes/<?= (int) $cp['id'] ?>/renovar" class="mt-3">
+          <?= csrf_field() ?>
+          <button class="btn-secondary w-full px-3 py-2 text-sm">↻ <?= e(__('voucher.renew12')) ?></button>
+        </form>
+      </section>
+    <?php endif; ?>
     <form method="post" action="/gestion/clientes/<?= (int) $cp['id'] ?>/poliza" class="card space-y-3">
       <?= csrf_field() ?>
       <h2 class="font-semibold"><?= e(__('broker.policy_data')) ?></h2>
