@@ -64,6 +64,7 @@ final class ItemController
             'room'     => $item['room_id'] ? ($rooms[$item['room_id']] ?? null) : null,
             'photos'   => $photos,
             'receipt'  => $receipt,
+            'tasks'    => \App\Modules\Maintenance\MaintenanceService::forItem($t->id, (int) $item['id']),
         ]);
     }
 

@@ -119,6 +119,21 @@
     if (msg && !window.confirm(msg)) e.preventDefault();
   }, true);
 
+  // --- Mantenimiento: al elegir una tarea habitual, rellenar título y periodicidad ---
+  document.querySelectorAll('[data-maint-preset]').forEach(function (sel) {
+    var form = sel.form;
+    var lastTitle = '';
+    sel.addEventListener('change', function () {
+      var opt = sel.options[sel.selectedIndex];
+      var title = form.querySelector('[name="title"]');
+      var rec = form.querySelector('[name="recurrence_months"]');
+      if (!opt.value) return;
+      if (title && (title.value === '' || title.value === lastTitle)) title.value = opt.getAttribute('data-title');
+      if (rec) rec.value = opt.getAttribute('data-months');
+      lastTitle = opt.getAttribute('data-title');
+    });
+  });
+
   // --- Evitar doble envío de formularios ---
   document.addEventListener('submit', function (e) {
     if (e.defaultPrevented) return;

@@ -1,5 +1,5 @@
 <?php
-/** @var array $item @var ?array $category @var ?array $room @var array $photos @var ?array $receipt */
+/** @var array $item @var ?array $category @var ?array $room @var array $photos @var ?array $receipt @var array $tasks */
 use App\Core\I18n\Fmt;
 use App\Modules\Items\Services\Catalog;
 use App\Modules\Items\Services\WarrantyService;
@@ -68,6 +68,24 @@ $rows = array_filter([
   <?php endif; ?>
   <?php if ($item['notes']): ?><p class="mt-3 whitespace-pre-line text-sm text-slate-700"><?= e($item['notes']) ?></p><?php endif; ?>
 </section>
+
+<?php if (in_array($item['status'], ['active', 'broken', 'repaired'], true)): ?>
+  <section class="card mt-4">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-semibold">🧰 <?= e(__('maint.title')) ?></h2>
+      <a class="text-sm font-medium text-primary" href="/mantenimiento?articulo=<?= e($item['uuid']) ?>#nueva">+ <?= e(__('maint.add_short')) ?></a>
+    </div>
+    <?php if ($tasks): ?>
+      <ul class="mt-2 divide-y divide-slate-100 text-sm">
+        <?php foreach ($tasks as $t): ?>
+          <li class="flex justify-between gap-3 py-2"><span><?= e($t['title']) ?></span><span class="<?= (int) $t['days_left'] < 0 ? 'text-red-700' : 'text-slate-500' ?>"><?= e(Fmt::date($t['next_due_on'])) ?></span></li>
+        <?php endforeach; ?>
+      </ul>
+    <?php else: ?>
+      <p class="mt-1 text-sm text-slate-500"><?= e(__('maint.item_empty')) ?></p>
+    <?php endif; ?>
+  </section>
+<?php endif; ?>
 
 <?php if ($receipt): ?>
   <a href="/f/<?= e($receipt['uuid']) ?>" target="_blank" rel="noopener" class="card mt-4 flex items-center gap-3">

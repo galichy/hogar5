@@ -1,5 +1,5 @@
 <?php
-/** @var array $profile @var int $homes @var array $expiring @var array $agent */
+/** @var array $profile @var int $homes @var array $expiring @var array $maintenance @var array $agent */
 use App\Core\I18n\Fmt;
 
 $this->layout('client', ['title' => __('nav.home')]);
@@ -30,6 +30,21 @@ $wa = whatsapp_url($agent['whatsapp'], $waText);
     <ul class="mt-3 divide-y divide-slate-100">
       <?php foreach ($expiring as $it): ?>
         <li class="flex justify-between py-2 text-sm"><span><?= e($it['name']) ?></span><span class="font-medium text-amber-700"><?= e(__n('home.days_left', (int) $it['days_left'], ['days' => (int) $it['days_left']])) ?></span></li>
+      <?php endforeach; ?>
+    </ul>
+  </section>
+<?php endif; ?>
+
+<?php if ($maintenance): ?>
+  <section class="card mt-5">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-semibold">🧰 <?= e(__('maint.upcoming')) ?></h2>
+      <a href="/mantenimiento" class="text-sm font-medium text-primary"><?= e(__('maint.see_all')) ?></a>
+    </div>
+    <ul class="mt-3 divide-y divide-slate-100">
+      <?php foreach (array_slice($maintenance, 0, 4) as $m):
+          $d = (int) $m['days_left']; ?>
+        <li class="flex justify-between gap-3 py-2 text-sm"><span><?= e($m['title']) ?></span><span class="font-medium <?= $d < 0 ? 'text-red-700' : 'text-amber-700' ?>"><?= e($d < 0 ? __n('maint.overdue', -$d, ['days' => -$d]) : ($d === 0 ? __('maint.today') : Fmt::date($m['next_due_on']))) ?></span></li>
       <?php endforeach; ?>
     </ul>
   </section>

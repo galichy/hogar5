@@ -3,13 +3,13 @@
 SaaS multi-tenant (PHP 8.2 + MySQL/MariaDB + PWA) que los mediadores de seguros regalan a sus clientes de pólizas de Hogar.
 Diseño completo: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Idiomas: es, ca, va, eu, gl, en, fr.
 
-## Estado (Fase 1 · semana 3)
+## Estado (Fase 1 · semana 4: lista para el piloto)
 
 | Hecho | Pendiente |
 |---|---|
 | Núcleo MVC propio (router, vistas, CSRF, sesiones, rate limit) | Push / WhatsApp en los avisos (hoy solo email) |
 | Resolución de tenant (dominio, subdominio, código, sesión) y marca blanca por variables CSS | Revisión legal de los borradores de condiciones y privacidad |
-| Multi-idioma (7 idiomas) con plurales y negociación por navegador | Despliegue en producción (cron, correo SMTP, copias) |
+| Multi-idioma (7 idiomas) con plurales y negociación por navegador | Despliegue en producción y piloto con 10–20 clientes: guía en [docs/DESPLIEGUE_PILOTO.md](docs/DESPLIEGUE_PILOTO.md) |
 | Alta del cliente `/alta/{codigo}` + magic link + evento facturable | |
 | Acceso del mediador con contraseña + TOTP obligatorio; **recuperación de contraseña** `/gestion/recuperar` | |
 | Panel del mediador: KPIs, clientes, códigos y QR de captación | |
@@ -24,7 +24,10 @@ Diseño completo: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Idiomas: es, ca,
 | **Panel**: ficha de cliente (póliza, agregados, artículos solo con consentimiento), solicitudes, **infraseguro** con conversión y prima | |
 | **Textos legales** editables por la correduría `/gestion/legal` (por idioma, con borrador de partida) | |
 | **Ajustes del cliente** `/ajustes`: teléfono y consentimiento para compartir el inventario (queda registrado) | |
-| **Cron**: reintentos de OCR, avisos de garantía, recordatorios de bóveda, recálculo de infraseguro, limpieza | |
+| **Mantenimiento** `/mantenimiento`: tareas puntuales o periódicas (caldera, filtros, detectores…), ligadas o no a un artículo, con aviso por email y reprogramación al marcarlas hechas | |
+| **Cron**: reintentos de OCR, avisos de garantía, recordatorios de bóveda y de mantenimiento, recálculo de infraseguro, limpieza | |
+| **Tests de integración** contra MariaDB (también en el CI): aislamiento entre tenants y PDF de 50 artículos en < 20 s | |
+| **Diagnóstico** `php bin/doctor.php [--mail=…]`: revisa PHP, `.env`, BD, almacenamiento, correo, OCR, cron y datos del tenant | |
 
 ## Desarrollo local (Windows + XAMPP)
 

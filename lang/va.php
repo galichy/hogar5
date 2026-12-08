@@ -133,4 +133,17 @@ return [
     'settings.share' => 'Compartir el detall del meu inventari amb :brand',
     'settings.share_help' => 'El teu mediador podrà veure els teus articles i tiquets per a ajustar l\'assegurança i ajudar-te en un sinistre. Ho pots retirar quan vulgues.',
     'settings.saved' => 'Configuració guardada.',
+
+    // --- Semana 4: mantenimiento del hogar ---
+    'maint.add' => 'Afegir tasca de manteniment',
+    'maint.preset_custom' => 'Una altra (escriu-la davall)',
+    'maint.save' => 'Guardar la tasca',
+    'maint.saved' => 'Tasca guardada.',
+    'maint.delete_confirm' => 'Vols eliminar esta tasca?',
+    'maint.item_empty' => 'No hi ha tasques programades per a este article.',
+    'maint.invalid_item' => 'Este article no existix.',
+    'maint.see_all' => 'Vore-ho tot',
+    'maint.mark_done' => 'Fet',
+    'mail.maint.tip' => 'Un bon manteniment allarga la vida dels teus aparells i evita avaries i sinistres. Quan ho faces, marca-ho com a fet en l\'app.',
+    'mail.maint.button' => 'Vore el meu manteniment',
 ];

@@ -14,6 +14,12 @@ foreach ($docs as $d) {
 <h1 class="mt-2 text-2xl font-bold"><?= e(__('nav.vault')) ?></h1>
 <p class="mt-1 text-sm text-slate-600"><?= e(__('vault.intro')) ?></p>
 
+<a href="/mantenimiento" class="card mt-4 flex items-center gap-3">
+  <span class="text-2xl" aria-hidden="true">🧰</span>
+  <span class="min-w-0 flex-1"><span class="block font-semibold"><?= e(__('maint.title')) ?></span><span class="block text-sm text-slate-600"><?= e(__('maint.vault_link')) ?></span></span>
+  <span class="text-slate-400" aria-hidden="true">›</span>
+</a>
+
 <?php if (!$docs): ?>
   <section class="card mt-5 text-center">
     <p class="text-4xl" aria-hidden="true">🗄️</p>

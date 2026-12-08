@@ -36,6 +36,22 @@ jobs:
   ci:
     name: CI (lint + tests)
     runs-on: ubuntu-latest
+    # MariaDB para los tests de integración (aislamiento entre tenants)
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root
+      TEST_DB_DATABASE: garantias_test
     steps:
       - uses: actions/checkout@v4
 
