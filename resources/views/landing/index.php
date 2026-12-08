@@ -28,22 +28,41 @@ $icon = static function (string $name, string $cls = 'h-6 w-6'): string {
     ];
     return '<svg class="' . $cls . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths[$name] . '</svg>';
 };
-$logo = static fn (string $cls = 'h-9 w-9') => '<svg class="' . $cls . '" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1D4ED8"/><path d="M14 31 32 16l18 15v17a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><text x="32" y="45" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#F59E0B" text-anchor="middle">5</text></svg>';
+$logo = static fn (string $cls = 'h-9 w-9') => '<svg class="' . $cls . '" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1F3A5F"/><path d="M11 30 29 14l18 16v18a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3z" fill="#fff"/><rect x="24" y="37" width="10" height="14" rx="2" fill="#C9D8EC"/><circle cx="47" cy="47" r="14" fill="#16294A"/><circle cx="47" cy="47" r="11.5" fill="#14A873"/><text x="47" y="52.5" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#fff" text-anchor="middle">5</text></svg>';
+/** Nombre con el número final en verde, como factu5. */
+$brand = static fn (): string => preg_match('/^(.*?)(\d+)$/', $product, $m) ? e($m[1]) . '<span class="text-accent">' . e($m[2]) . '</span>' : e($product);
+$langs = App\Core\I18n\Translator::options(tenant()->enabledLocales);
+$curLang = App\Core\I18n\Translator::locale();
 ?>
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2"><?= e(__('landing.skip')) ?></a>
 
 <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-    <a href="/" class="flex items-center gap-2.5 font-bold text-slate-900">
-      <?= $logo() ?><span class="text-xl tracking-tight"><?= e($product) ?></span>
+    <a href="/" class="flex items-center gap-2.5 font-extrabold text-primary">
+      <?= $logo() ?><span class="text-xl tracking-tight"><?= $brand() ?></span>
     </a>
     <nav class="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex" aria-label="<?= e(__('landing.nav.label')) ?>">
       <a href="#funciones" class="hover:text-slate-900"><?= e(__('landing.nav.features')) ?></a>
       <a href="#precio" class="hover:text-slate-900"><?= e(__('landing.nav.price')) ?></a>
-      <a href="#corredurias" class="hover:text-slate-900"><?= e(__('landing.nav.brokers')) ?></a>
+      <a href="#empresas" class="hover:text-slate-900"><?= e(__('landing.nav.business')) ?></a>
       <a href="#preguntas" class="hover:text-slate-900"><?= e(__('landing.nav.faq')) ?></a>
     </nav>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1 sm:gap-2">
+      <?php if (count($langs) > 1): ?>
+      <details class="group relative">
+        <summary class="flex cursor-pointer list-none items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100" aria-label="<?= e(__('lang.label')) ?>">
+          <svg class="h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span class="uppercase"><?= e($curLang) ?></span>
+          <svg class="h-3.5 w-3.5 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <ul class="absolute right-0 mt-2 w-44 overflow-hidden rounded-xl bg-white py-1 text-sm shadow-xl ring-1 ring-slate-200">
+          <?php foreach ($langs as $code => $name): ?>
+            <li><a href="<?= e(lang_url($code)) ?>" hreflang="<?= e($code === 'va' ? 'ca-ES-valencia' : $code) ?>" lang="<?= e($code === 'va' ? 'ca-ES-valencia' : $code) ?>"<?= $code === $curLang ? ' aria-current="true"' : '' ?>
+                   class="flex items-center justify-between px-4 py-2 <?= $code === $curLang ? 'bg-primary/5 font-semibold text-primary' : 'text-slate-700 hover:bg-slate-50' ?>"><?= e($name) ?><?php if ($code === $curLang): ?><?= $icon('check', 'h-4 w-4') ?><?php endif; ?></a></li>
+          <?php endforeach; ?>
+        </ul>
+      </details>
+      <?php endif; ?>
       <a href="/bono" class="hidden rounded-xl px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/5 sm:inline-flex"><?= e(__('landing.nav.gift')) ?></a>
       <a href="/entrar" class="inline-flex rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"><?= e(__('landing.nav.login')) ?></a>
     </div>
@@ -56,11 +75,11 @@ $logo = static fn (string $cls = 'h-9 w-9') => '<svg class="' . $cls . '" viewBo
     <div class="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-primary/10 blur-3xl" aria-hidden="true"></div>
     <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 md:grid-cols-2 md:pt-20">
       <div class="relative">
-        <p class="inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-800"><?= e(__('landing.hero.eyebrow')) ?></p>
+        <p class="inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-800"><?= e(__('landing.hero.eyebrow')) ?></p>
         <h1 class="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl"><?= e(__('landing.hero.title')) ?></h1>
         <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600"><?= e(__('landing.hero.lead')) ?></p>
         <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a href="#precio" class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-base font-semibold text-white shadow-lg shadow-primary/25 hover:bg-primary/90"><?= $icon('gift', 'h-5 w-5') ?><?= e(__('landing.hero.cta_gift')) ?></a>
+          <a href="#precio" class="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-base font-bold text-white shadow-lg shadow-accent/30 transition hover:-translate-y-px hover:bg-accent/90"><?= $icon('gift', 'h-5 w-5') ?><?= e(__('landing.hero.cta_gift')) ?></a>
           <a href="#funciones" class="inline-flex items-center rounded-xl px-5 py-3.5 text-base font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"><?= e(__('landing.hero.cta_how')) ?></a>
         </div>
         <dl class="mt-10 grid max-w-md grid-cols-3 gap-4 text-sm">
@@ -87,7 +106,7 @@ $logo = static fn (string $cls = 'h-9 w-9') => '<svg class="' . $cls . '" viewBo
                 <p class="mt-1 text-3xl font-extrabold">18.450 €</p>
                 <p class="mt-1 text-xs text-white/80"><?= e(__('landing.mock.items')) ?></p>
               </div>
-              <div class="flex items-center gap-3 rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-200">
+              <div class="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3 ring-1 ring-emerald-200">
                 <span class="text-lg">⭐</span>
                 <div><p class="text-xs font-bold text-slate-900"><?= e($product) ?> Premium</p><p class="text-[11px] text-slate-600"><?= e(__('landing.mock.premium')) ?></p></div>
               </div>
@@ -133,7 +152,7 @@ $logo = static fn (string $cls = 'h-9 w-9') => '<svg class="' . $cls . '" viewBo
       <ol class="mt-12 grid gap-8 md:grid-cols-3">
         <?php for ($i = 1; $i <= 3; $i++): ?>
           <li>
-            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-slate-900"><?= $i ?></span>
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-white"><?= $i ?></span>
             <h3 class="mt-5 text-xl font-bold"><?= e(__("landing.how.s{$i}.title")) ?></h3>
             <p class="mt-2 leading-relaxed text-slate-300"><?= e(__("landing.how.s{$i}.text")) ?></p>
           </li>
@@ -159,7 +178,7 @@ $logo = static fn (string $cls = 'h-9 w-9') => '<svg class="' . $cls . '" viewBo
           </ul>
         </div>
       </div>
-      <div class="rounded-3xl bg-gradient-to-br from-primary to-blue-900 p-8 text-white shadow-xl shadow-primary/20">
+      <div class="rounded-3xl bg-gradient-to-br from-primary to-[#16294a] p-8 text-white shadow-xl shadow-primary/20">
         <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15"><?= $icon('gift', 'h-7 w-7') ?></span>
         <h3 class="mt-6 text-2xl font-bold"><?= e(__('landing.gift.title')) ?></h3>
         <p class="mt-3 leading-relaxed text-white/85"><?= e(__('landing.gift.text')) ?></p>
@@ -168,15 +187,15 @@ $logo = static fn (string $cls = 'h-9 w-9') => '<svg class="' . $cls . '" viewBo
           <label for="code" class="sr-only"><?= e(__('landing.gift.label')) ?></label>
           <input id="code" name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX"
                  class="min-w-0 flex-1 rounded-xl border-0 bg-white px-4 py-3.5 font-mono text-lg uppercase tracking-widest text-slate-900 placeholder:text-slate-400 focus:ring-4 focus:ring-accent/60">
-          <button class="rounded-xl bg-accent px-6 py-3.5 text-base font-bold text-slate-900 hover:bg-amber-400"><?= e(__('landing.gift.activate')) ?></button>
+          <button class="rounded-xl bg-accent px-6 py-3.5 text-base font-bold text-white hover:bg-accent/90"><?= e(__('landing.gift.activate')) ?></button>
         </form>
         <p class="mt-4 text-sm text-white/70"><?= e(__('landing.gift.none')) ?></p>
       </div>
     </div>
   </section>
 
-  <!-- Corredurías -->
-  <section id="corredurias" class="scroll-mt-20 bg-slate-50 py-20">
+  <!-- Empresas -->
+  <section id="empresas" class="scroll-mt-20 bg-slate-50 py-20">
     <div class="mx-auto max-w-6xl px-5">
       <div class="grid gap-12 lg:grid-cols-5 lg:items-start">
         <div class="lg:col-span-2">
@@ -185,21 +204,25 @@ $logo = static fn (string $cls = 'h-9 w-9') => '<svg class="' . $cls . '" viewBo
           <p class="mt-4 text-lg text-slate-600"><?= e(__('landing.b.lead')) ?></p>
           <p class="mt-6 rounded-2xl bg-white p-5 font-semibold text-slate-800 ring-1 ring-slate-200"><?= e(__('landing.b.value', ['price' => money($year)])) ?></p>
           <div class="mt-6 flex flex-wrap gap-3">
-            <a href="mailto:<?= e($contact) ?>?subject=<?= rawurlencode(__('landing.b.subject')) ?>" class="inline-flex rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-primary/90"><?= e(__('landing.b.cta')) ?></a>
+            <a href="mailto:<?= e($contact) ?>?subject=<?= rawurlencode(__('landing.b.subject')) ?>" class="inline-flex rounded-xl bg-accent px-5 py-3 font-bold text-white hover:bg-accent/90"><?= e(__('landing.b.cta')) ?></a>
             <a href="/gestion/entrar" class="inline-flex rounded-xl px-5 py-3 font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-white"><?= e(__('landing.b.login')) ?></a>
           </div>
-          <!-- Maqueta del panel del mediador -->
-          <div class="mt-10 rounded-2xl bg-white p-5 shadow-lg shadow-slate-200 ring-1 ring-slate-200" aria-hidden="true">
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500"><?= e(__('landing.mock.panel')) ?></p>
-            <div class="mt-3 grid grid-cols-3 gap-3 text-center">
-              <div class="rounded-xl bg-slate-50 p-3"><p class="text-xl font-extrabold text-slate-900">128</p><p class="text-[11px] text-slate-500"><?= e(__('landing.mock.clients')) ?></p></div>
-              <div class="rounded-xl bg-slate-50 p-3"><p class="text-xl font-extrabold text-slate-900">2,1 M€</p><p class="text-[11px] text-slate-500"><?= e(__('landing.mock.inventory')) ?></p></div>
-              <div class="rounded-xl bg-amber-50 p-3"><p class="text-xl font-extrabold text-amber-700">14</p><p class="text-[11px] text-amber-800"><?= e(__('landing.mock.under')) ?></p></div>
+          <!-- Maqueta de bono regalo -->
+          <div class="relative mt-10 overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-[#16294a] p-6 text-white shadow-xl shadow-primary/20" aria-hidden="true">
+            <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-accent/30 blur-2xl"></div>
+            <div class="relative flex items-start justify-between">
+              <div class="flex items-center gap-2 font-extrabold"><?= $logo('h-8 w-8') ?><span><?= e($product) ?></span></div>
+              <span class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold"><?= e(__('landing.mock.card')) ?></span>
+            </div>
+            <p class="relative mt-8 text-2xl font-extrabold"><?= e(__('landing.mock.card_sub')) ?></p>
+            <div class="relative mt-4 flex items-end justify-between">
+              <p class="font-mono text-lg tracking-widest text-white/90">K7QM-2XRP</p>
+              <svg class="h-14 w-14 rounded-lg bg-white p-1.5 text-primary" viewBox="0 0 7 7" fill="currentColor"><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z"/></svg>
             </div>
           </div>
         </div>
         <div class="grid gap-5 sm:grid-cols-2 lg:col-span-3">
-          <?php foreach ([1 => 'brush', 2 => 'gift', 3 => 'chart', 4 => 'file', 5 => 'chat', 6 => 'lock'] as $i => $ic): ?>
+          <?php foreach ([1 => 'brush', 2 => 'gift', 3 => 'chart', 4 => 'lock'] as $i => $ic): ?>
             <article class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
               <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><?= $icon($ic) ?></span>
               <h3 class="mt-5 text-lg font-bold text-slate-900"><?= e(__("landing.b{$i}.title")) ?></h3>
@@ -232,8 +255,7 @@ $logo = static fn (string $cls = 'h-9 w-9') => '<svg class="' . $cls . '" viewBo
 
 <footer class="border-t border-slate-200 bg-slate-50">
   <div class="mx-auto flex max-w-6xl flex-col items-center gap-5 px-5 py-10 text-sm text-slate-500 md:flex-row md:justify-between">
-    <div class="flex items-center gap-2 font-semibold text-slate-700"><?= $logo('h-7 w-7') ?><?= e($product) ?></div>
-    <?= $this->partial('lang_switcher') ?>
+    <div class="flex items-center gap-2 font-extrabold text-primary"><?= $logo('h-7 w-7') ?><?= $brand() ?></div>
     <p>© <?= date('Y') ?> <?= e($product) ?> · <a href="mailto:<?= e($contact) ?>" class="hover:text-slate-800"><?= e(__('landing.footer.contact')) ?></a></p>
   </div>
 </footer>
