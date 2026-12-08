@@ -28,7 +28,23 @@ final class VoucherController
     public function lookup(Request $r): Response
     {
         $code = VoucherService::normalize((string) $r->input('code', ''));
-        return Response::redirect(preg_match('/^[A-Z0-9]{4}-[A-Z0-9]{4}$/', $code) ? '/bono/' . $code : '/bono');
+        if (!preg_match('/^[A-Z0-9]{4}-[A-Z0-9]{4}$/', $code)) {
+            return Response::redirect('/bono');
+        }
+        // Desde la portada (dominio principal) el bono puede ser de cualquier mediador: se envía a su subdominio
+        $base = strtolower((string) env('APP_BASE_DOMAIN', 'localhost'));
+        if ($r->host() === $base) {
+            $slug = Database::value(
+                "SELECT t.slug FROM vouchers v JOIN tenants t ON t.id = v.tenant_id
+                  WHERE v.code = ? AND v.status = 'active' AND t.status = 'active'",
+                [$code]
+            );
+            if (is_string($slug) && $slug !== tenant()->slug) {
+                $port = preg_match('/:(\d+)$/', (string) ($r->server['HTTP_HOST'] ?? ''), $m) ? ':' . $m[1] : '';
+                return Response::redirect(($r->isSecure() ? 'https' : 'http') . "://{$slug}.{$base}{$port}/bono/{$code}");
+            }
+        }
+        return Response::redirect('/bono/' . $code);
     }
 
     public function show(Request $r): Response|string

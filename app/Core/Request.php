@@ -48,7 +48,8 @@ final class Request
     public function host(): string
     {
         $h = strtolower((string) ($this->server['HTTP_HOST'] ?? $this->server['SERVER_NAME'] ?? 'localhost'));
-        return preg_replace('/:\d+$/', '', $h) ?? $h;
+        // sin puerto ni punto final (FQDN "hogar5.com." es el mismo host)
+        return rtrim(preg_replace('/:\d+$/', '', $h) ?? $h, '.');
     }
 
     public function isSecure(): bool

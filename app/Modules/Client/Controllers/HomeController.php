@@ -12,9 +12,16 @@ use App\Core\View;
 final class HomeController
 {
     /** "/" -> inicio según el rol, o pantalla de acceso. */
-    public function root(Request $r): Response
+    public function root(Request $r): Response|string
     {
-        return Response::redirect(Auth::check() ? Auth::homePath() : '/entrar');
+        if (Auth::check()) {
+            return Response::redirect(Auth::homePath());
+        }
+        // Dominio principal (hogar5.com): portada del producto. Subdominios de mediador: acceso.
+        if ($r->host() === strtolower((string) env('APP_BASE_DOMAIN', 'localhost'))) {
+            return View::render('landing/index');
+        }
+        return Response::redirect('/entrar');
     }
 
     public function home(Request $r): string
