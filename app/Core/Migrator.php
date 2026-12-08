@@ -40,11 +40,14 @@ final class Migrator
             env('DB_DATABASE'),
             env('DB_CHARSET', 'utf8mb4'),
         );
-        return new PDO($dsn, (string) env('DB_USERNAME'), (string) env('DB_PASSWORD', ''), [
+        $pdo = new PDO($dsn, (string) env('DB_USERNAME'), (string) env('DB_PASSWORD', ''), [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]);
+        // NOW()/CURRENT_DATE en la misma hora que PHP (en hosting compartido MySQL suele ir en UTC)
+        $pdo->exec("SET time_zone = '" . date('P') . "'");
+        return $pdo;
     }
 
     /** @return array<int, array{version:string, status:string}> */
