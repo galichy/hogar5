@@ -14,8 +14,8 @@ $pageTitle = isset($title) && $title ? $title . ' · ' . ($t?->displayName ?? ''
 <meta name="theme-color" content="<?= e($t?->primaryHex ?? '#0D47A1') ?>">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="<?= e($t?->iconUrl('icon.svg') ?? '/icon.svg') ?>" type="image/svg+xml">
+<link rel="apple-touch-icon" href="<?= e($t?->iconUrl('icon-192.png') ?? '/icon-192.png') ?>">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="<?= e($t?->displayName ?? '') ?>">

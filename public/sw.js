@@ -4,7 +4,7 @@
  * - Páginas HTML: SIEMPRE red (contienen datos personales; no se guardan en caché).
  *   Si no hay conexión se muestra /offline (en el idioma con el que se cacheó).
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const STATIC_CACHE = 'static-' + VERSION;
 const SHELL = ['/offline', '/assets/app.css', '/assets/app.js', '/icon.svg'];
 

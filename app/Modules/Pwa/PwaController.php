@@ -30,10 +30,10 @@ final class PwaController
             'background_color' => '#F8FAFC',
             'theme_color'      => $t->primaryHex,
             'icons'            => [
-                ['src' => '/icon.svg', 'sizes' => 'any', 'type' => 'image/svg+xml', 'purpose' => 'any'],
-                ['src' => '/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
-                ['src' => '/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
-                ['src' => '/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+                ['src' => $t->iconUrl('icon.svg'), 'sizes' => 'any', 'type' => 'image/svg+xml', 'purpose' => 'any'],
+                ['src' => $t->iconUrl('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => $t->iconUrl('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => $t->iconUrl('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
             ],
         ];
         return Response::json($manifest, 200, 'application/manifest+json')
@@ -64,20 +64,27 @@ final class PwaController
         [$cr, $cg, $cb] = sscanf($t->primaryHex, '#%02x%02x%02x');
         $img = imagecreatetruecolor($size, $size);
         imagefill($img, 0, 0, imagecolorallocate($img, $cr, $cg, $cb));
-        $white = imagecolorallocate($img, 255, 255, 255);
-
         $text = $t->initials();
-        $font = 5;   // fuente GD integrada, escalada para no depender de TTF en el servidor
-        $tw = imagefontwidth($font) * strlen($text);
-        $th = imagefontheight($font);
-        $small = imagecreatetruecolor($tw, $th);
-        imagefill($small, 0, 0, imagecolorallocate($small, $cr, $cg, $cb));
-        imagestring($small, $font, 0, 0, $text, imagecolorallocate($small, 255, 255, 255));
-        $scale = (int) floor($size * 0.5 / max($tw, $th));
-        $dw = $tw * $scale;
-        $dh = $th * $scale;
-        imagecopyresized($img, $small, (int) (($size - $dw) / 2), (int) (($size - $dh) / 2), 0, 0, $dw, $dh, $tw, $th);
-        unset($white);
+        $ttf = BASE_PATH . '/vendor/dompdf/dompdf/lib/fonts/DejaVuSans-Bold.ttf';
+        if (function_exists('imagettftext') && is_file($ttf)) {
+            // Centrado por la caja real del texto, dentro de la zona segura «maskable»
+            $pt = $size * 0.29;
+            $box = imagettfbbox($pt, 0, $ttf, $text);
+            $x = (int) round(($size - ($box[2] - $box[0])) / 2 - $box[0]);
+            $y = (int) round(($size - ($box[1] - $box[7])) / 2 - $box[7]);
+            imagettftext($img, $pt, 0, $x, $y, imagecolorallocate($img, 255, 255, 255), $ttf, $text);
+        } else {
+            $font = 5;   // fuente GD integrada, escalada para no depender de TTF en el servidor
+            $tw = imagefontwidth($font) * strlen($text);
+            $th = imagefontheight($font);
+            $small = imagecreatetruecolor($tw, $th);
+            imagefill($small, 0, 0, imagecolorallocate($small, $cr, $cg, $cb));
+            imagestring($small, $font, 0, 0, $text, imagecolorallocate($small, 255, 255, 255));
+            $scale = (int) floor($size * 0.5 / max($tw, $th));
+            $dw = $tw * $scale;
+            $dh = $th * $scale;
+            imagecopyresized($img, $small, (int) (($size - $dw) / 2), (int) (($size - $dh) / 2), 0, 0, $dw, $dh, $tw, $th);
+        }
 
         ob_start();
         imagepng($img);

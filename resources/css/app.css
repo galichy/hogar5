@@ -15,6 +15,9 @@
     @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900
            placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30;
   }
+  /* iPhone: el campo de fecha trae ancho mínimo y alto propios y pisaba al de al lado */
+  .input[type="date"] { @apply min-w-0 max-w-full appearance-none; }
+  .input[type="date"]::-webkit-date-and-time-value { @apply m-0 text-left; min-height: 1.5em; }
   .input[aria-invalid="true"] { @apply border-red-400 ring-red-200; }
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white

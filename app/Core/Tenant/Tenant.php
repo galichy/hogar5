@@ -85,13 +85,23 @@ final class Tenant
         return $t ?? $this->welcomeText;
     }
 
+    /** "Correduría Ejemplo" -> CE; "Hogar5" -> H5. */
     public function initials(): string
     {
+        if (preg_match('/^(\p{L})\S*?(\d{1,2})$/u', trim($this->displayName), $m)) {
+            return mb_strtoupper($m[1]) . $m[2];
+        }
         $words = preg_split('/\s+/u', trim($this->displayName)) ?: [];
         $i = '';
         foreach (array_slice($words, 0, 2) as $w) {
             $i .= mb_strtoupper(mb_substr($w, 0, 1));
         }
         return $i ?: 'G';
+    }
+
+    /** URL de un icono; cambia con el nombre o el color para saltarse las cachés. */
+    public function iconUrl(string $file): string
+    {
+        return '/' . $file . '?v=' . substr(md5('2' . $this->initials() . $this->primaryHex), 0, 8);
     }
 }
