@@ -166,6 +166,9 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
   .amount .big{font-size:35vw}.price .amount{flex-wrap:wrap}
   .gift form{grid-template-columns:minmax(0,1fr)}.gift .btn{margin-top:1rem}.gift input[name=code]{font-size:17vw}
 }
+@media (max-width:22.4rem){
+  .top{gap:.3rem;font-size:.9rem}.top .brand{gap:.4rem;font-size:1.15rem}.top .brand svg{width:1.8rem;height:1.8rem}.enter{padding-inline:.6rem}
+}
 @media (prefers-reduced-motion:no-preference){
   .it.on .bd{animation:lit .5s backwards}
   .it:nth-of-type(2n) .bd{animation-delay:.25s}.it:nth-of-type(3n) .bd{animation-delay:.5s}.it:nth-of-type(5n) .bd{animation-delay:.75s}
