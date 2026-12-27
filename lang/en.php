@@ -719,4 +719,8 @@ return [
     'landing.faq.a3' => 'Whoever gave it to you can renew it. Your data remains yours and you can download your inventory report whenever you like.',
     'landing.faq.q5' => 'Can I give Hogar5 to my customers or employees?',
     'landing.faq.a5' => 'Yes. We offer vouchers in bulk, with your brand too. Write to us and we will prepare a proposal.',
+    'auth.no_account' => 'Don\'t have an account yet?',
+    'auth.check.no_account' => 'Nothing arriving? This email may not have an account yet.',
+    'auth.create_account' => 'Create account',
+    'auth.have_voucher' => 'I have a voucher',
 ];

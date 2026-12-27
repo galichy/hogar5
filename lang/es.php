@@ -732,4 +732,8 @@ return [
     'landing.faq.a3' => 'Quien te lo regaló puede renovarlo. Tus datos siguen siendo tuyos y puedes descargar el informe de tu inventario cuando quieras.',
     'landing.faq.q5' => '¿Puedo regalar Hogar5 a mis clientes o empleados?',
     'landing.faq.a5' => 'Sí. Ofrecemos bonos por volumen, también con tu marca. Escríbenos y te preparamos una propuesta.',
+    'auth.no_account' => '¿Aún no tienes cuenta?',
+    'auth.check.no_account' => '¿No te llega nada? Puede que este email todavía no tenga cuenta.',
+    'auth.create_account' => 'Crear cuenta',
+    'auth.have_voucher' => 'Tengo un bono',
 ];

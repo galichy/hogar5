@@ -194,4 +194,5 @@ return [
     'landing.faq.a2' => 'Les teues fotos i documents es guarden en privat i només tu els pots vore. Ningú més veu el teu inventari si tu no hi dones permís, i el pots retirar quan vulgues.',
     'landing.faq.a3' => 'Qui te\'l va regalar el pot renovar. Les teues dades continuen sent teues i pots descarregar l\'informe del teu inventari quan vulgues.',
     'landing.faq.a5' => 'Sí. Oferim bons per volum, també amb la teua marca. Escriu-nos i et preparem una proposta.',
+    'auth.check.no_account' => 'No t\'arriba res? Potser este correu encara no té compte.',
 ];

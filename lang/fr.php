@@ -719,4 +719,8 @@ return [
     'landing.faq.a3' => 'La personne qui vous l\'a offert peut le renouveler. Vos données restent les vôtres et vous pouvez télécharger le rapport de votre inventaire quand vous voulez.',
     'landing.faq.q5' => 'Puis-je offrir Hogar5 à mes clients ou salariés ?',
     'landing.faq.a5' => 'Oui. Nous proposons des bons en volume, également à votre marque. Écrivez-nous et nous vous préparerons une proposition.',
+    'auth.no_account' => 'Pas encore de compte ?',
+    'auth.check.no_account' => 'Vous ne recevez rien ? Cet e-mail n\'a peut-être pas encore de compte.',
+    'auth.create_account' => 'Créer un compte',
+    'auth.have_voucher' => 'J\'ai un bon',
 ];

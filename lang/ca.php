@@ -719,4 +719,8 @@ return [
     'landing.faq.a3' => 'Qui te\'l va regalar el pot renovar. Les teves dades continuen sent teves i pots descarregar l\'informe del teu inventari quan vulguis.',
     'landing.faq.q5' => 'Puc regalar Hogar5 als meus clients o empleats?',
     'landing.faq.a5' => 'Sí. Oferim bons per volum, també amb la teva marca. Escriu-nos i et preparem una proposta.',
+    'auth.no_account' => 'Encara no tens compte?',
+    'auth.check.no_account' => 'No t\'arriba res? Potser aquest correu encara no té compte.',
+    'auth.create_account' => 'Crear un compte',
+    'auth.have_voucher' => 'Tinc un bo',
 ];

@@ -30,6 +30,20 @@ final class SignupService
         );
     }
 
+    /** Código general de la correduría (sin agente) para ofrecer el alta desde /entrar. */
+    public static function generalCode(int $tenantId): ?string
+    {
+        $code = Database::value(
+            'SELECT code FROM invite_codes
+              WHERE tenant_id = ? AND agent_user_id IS NULL AND is_active = 1
+                AND (expires_at IS NULL OR expires_at > NOW())
+                AND (max_uses IS NULL OR uses_count < max_uses)
+              ORDER BY id LIMIT 1',
+            [$tenantId]
+        );
+        return $code ? (string) $code : null;
+    }
+
     /**
      * Valida los datos del formulario. Devuelve [datos limpios, errores por campo].
      * @return array{0:array<string,mixed>,1:array<string,string>}

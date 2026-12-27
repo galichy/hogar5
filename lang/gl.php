@@ -719,4 +719,8 @@ return [
     'landing.faq.a3' => 'Quen cho agasallou pode renovalo. Os teus datos seguen sendo teus e podes descargar o informe do teu inventario cando queiras.',
     'landing.faq.q5' => 'Podo agasallar Hogar5 aos meus clientes ou empregados?',
     'landing.faq.a5' => 'Si. Ofrecemos bonos por volume, tamén coa túa marca. Escríbenos e preparámosche unha proposta.',
+    'auth.no_account' => 'Aínda non tes conta?',
+    'auth.check.no_account' => 'Non che chega nada? Pode que este correo aínda non teña conta.',
+    'auth.create_account' => 'Crear conta',
+    'auth.have_voucher' => 'Teño un bono',
 ];

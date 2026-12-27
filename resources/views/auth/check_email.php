@@ -20,4 +20,7 @@ Session::forget('signup_done');
     <a href="<?= e($devLink) ?>" class="mt-1 block break-all text-amber-800 underline" data-dev-link><?= e($devLink) ?></a>
   </div>
 <?php endif; ?>
+<?php if (!$welcome): ?>
+  <?= $this->partial('no_account', ['signupCode' => $signupCode, 'text' => __('auth.check.no_account')]) ?>
+<?php endif; ?>
 <p class="mt-6 text-center text-sm"><a href="/entrar" class="text-primary hover:underline"><?= e(__('auth.check.retry')) ?></a></p>

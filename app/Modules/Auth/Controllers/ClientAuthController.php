@@ -13,13 +13,14 @@ use App\Core\Session;
 use App\Core\View;
 use App\Modules\Auth\Services\TokenService;
 use App\Modules\Billing\Lifecycle;
+use App\Modules\Onboarding\Services\SignupService;
 
 /** Acceso del asegurado sin contraseña (enlace mágico por email). */
 final class ClientAuthController
 {
     public function showLogin(Request $r): string
     {
-        return View::render('auth/client_login');
+        return View::render('auth/client_login', ['signupCode' => SignupService::generalCode(tenant()->id)]);
     }
 
     public function sendLink(Request $r): Response
@@ -59,6 +60,7 @@ final class ClientAuthController
         return View::render('auth/check_email', [
             'email'   => (string) Session::get('magic_email', ''),
             'devLink' => $dev,
+            'signupCode' => SignupService::generalCode(tenant()->id),
         ]);
     }
 

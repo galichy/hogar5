@@ -719,4 +719,8 @@ return [
     'landing.faq.a3' => 'Oparitu zizunak berri dezake. Zure datuak zureak dira oraindik eta zure inbentarioaren txostena nahi duzunean deskarga dezakezu.',
     'landing.faq.q5' => 'Hogar5 oparitu diezaieket nire bezeroei edo langileei?',
     'landing.faq.a5' => 'Bai. Bolumen-bonuak eskaintzen ditugu, zure markarekin ere bai. Idatzi iezaguzu eta proposamen bat prestatuko dizugu.',
+    'auth.no_account' => 'Oraindik ez duzu konturik?',
+    'auth.check.no_account' => 'Ez zaizu ezer iristen? Agian helbide honek ez du konturik oraindik.',
+    'auth.create_account' => 'Sortu kontua',
+    'auth.have_voucher' => 'Bonu bat dut',
 ];
