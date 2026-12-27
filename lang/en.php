@@ -734,4 +734,6 @@ return [
     'landing.f.title' => 'What Hogar5 does',
     'landing.how.title' => 'How to start',
     'landing.price.title' => 'What it costs',
+    'upload.photo_only' => 'Photos only here. If it is a PDF, upload it as a receipt or in the Vault.',
+    'upload.unreadable' => 'We could not open this photo. Try another one or take a screenshot.',
 ];

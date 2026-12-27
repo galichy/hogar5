@@ -747,4 +747,6 @@ return [
     'landing.f.title' => 'Qué hace Hogar5',
     'landing.how.title' => 'Cómo se empieza',
     'landing.price.title' => 'Cuánto cuesta',
+    'upload.photo_only' => 'Aquí solo van fotos. Si es un PDF, súbelo como ticket o en la Bóveda.',
+    'upload.unreadable' => 'No hemos podido abrir esta foto. Prueba con otra o haz una captura.',
 ];

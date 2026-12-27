@@ -734,4 +734,6 @@ return [
     'landing.f.title' => 'Ce que fait Hogar5',
     'landing.how.title' => 'Pour commencer',
     'landing.price.title' => 'Combien ça coûte',
+    'upload.photo_only' => 'Ici, uniquement des photos. Si c\'est un PDF, ajoutez-le comme ticket ou dans le Coffre.',
+    'upload.unreadable' => 'Nous n\'avons pas pu ouvrir cette photo. Essayez-en une autre ou faites une capture.',
 ];

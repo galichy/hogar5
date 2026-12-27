@@ -734,4 +734,6 @@ return [
     'landing.f.title' => 'Zer egiten du Hogar5-ek',
     'landing.how.title' => 'Nola hasi',
     'landing.price.title' => 'Zenbat balio du',
+    'upload.photo_only' => 'Hemen argazkiak bakarrik. PDF bat bada, igo tiket gisa edo Kutxa gotorrean.',
+    'upload.unreadable' => 'Ezin izan dugu argazki hau ireki. Saiatu beste batekin edo egin pantaila-argazkia.',
 ];

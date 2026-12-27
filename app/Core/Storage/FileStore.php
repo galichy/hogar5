@@ -26,6 +26,9 @@ final class FileStore
         'avatar'       => 'items',
     ];
     public const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+    /** Otros formatos de foto: se aceptan donde valga una foto y se guardan como WebP. */
+    private const CONVERTIBLE_MIMES = ['image/avif', 'image/gif', 'image/bmp', 'image/x-ms-bmp', 'image/heic', 'image/heif'];
+    private const HEIC_MIMES = ['image/heic', 'image/heif'];
     public const MAX_SIDE = 1600;
     public const THUMB_SIDE = 400;
 
@@ -61,11 +64,11 @@ final class FileStore
 
         // Tipo real por contenido, nunca por extensión ni por lo que diga el navegador
         $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($tmp);
-        if (in_array($mime, ['image/heic', 'image/heif'], true)) {
-            throw new UploadException('upload.heic');
-        }
-        if (!in_array($mime, $allowedMimes, true)) {
-            throw new UploadException('upload.bad_type');
+        $photosAllowed = in_array('image/webp', $allowedMimes, true);
+        $isPhoto = in_array($mime, [...self::IMAGE_MIMES, ...self::CONVERTIBLE_MIMES], true);
+        if (!in_array($mime, $allowedMimes, true) && !($photosAllowed && $isPhoto)) {
+            $photoOnly = $photosAllowed && !in_array('application/pdf', $allowedMimes, true);
+            throw new UploadException($photoOnly ? 'upload.photo_only' : 'upload.bad_type');
         }
 
         $uuid = Uuid::uuid4()->toString();
@@ -77,10 +80,10 @@ final class FileStore
 
         $width = $height = null;
         $thumbRel = null;
-        if (in_array($mime, self::IMAGE_MIMES, true)) {
+        if ($isPhoto) {
             $img = self::loadImage($tmp, $mime);
             if (!$img) {
-                throw new UploadException('upload.bad_type');
+                throw new UploadException(in_array($mime, self::HEIC_MIMES, true) ? 'upload.heic' : 'upload.unreadable');
             }
             $main = self::fit($img, self::MAX_SIDE);
             $path = $rel . '.webp';
@@ -136,7 +139,6 @@ final class FileStore
         return $real;
     }
 
-    /** Lee una imagen y aplica la orientación EXIF (las fotos de móvil vienen giradas). */
     /**
      * CSP de un fichero servido: sin scripts ni recursos externos. Los PDF van sin
      * «sandbox» porque hay lectores de PDF para Chrome que no pueden abrirlos con él;
@@ -148,12 +150,17 @@ final class FileStore
         return $mime === 'application/pdf' ? $csp : $csp . '; sandbox';
     }
 
+    /** Lee una imagen y aplica la orientación EXIF (las fotos de móvil vienen giradas). */
     private static function loadImage(string $path, string $mime): \GdImage|false
     {
         $img = match ($mime) {
             'image/jpeg' => @imagecreatefromjpeg($path),
             'image/png'  => @imagecreatefrompng($path),
             'image/webp' => @imagecreatefromwebp($path),
+            'image/gif'  => @imagecreatefromgif($path),
+            'image/bmp', 'image/x-ms-bmp' => @imagecreatefrombmp($path),
+            'image/avif' => function_exists('imagecreatefromavif') ? @imagecreatefromavif($path) : false,
+            'image/heic', 'image/heif' => self::loadHeic($path),
             default      => false,
         };
         if ($img && $mime === 'image/jpeg' && function_exists('exif_read_data')) {
@@ -166,6 +173,23 @@ final class FileStore
             };
         }
         return $img;
+    }
+
+    /** GD no lee HEIC (fotos de iPhone); Imagick sí, si el servidor lo tiene. */
+    private static function loadHeic(string $path): \GdImage|false
+    {
+        if (!class_exists(\Imagick::class)) {
+            return false;
+        }
+        try {
+            $im = new \Imagick();
+            $im->readImage('heic:' . $path . '[0]');   // formato fijado: no se interpreta como otra cosa
+            $im->thumbnailImage(self::MAX_SIDE, self::MAX_SIDE, true);
+            $im->setImageFormat('png');
+            return @imagecreatefromstring($im->getImageBlob());
+        } catch (\ImagickException) {
+            return false;
+        }
     }
 
     private static function fit(\GdImage $img, int $max): \GdImage
