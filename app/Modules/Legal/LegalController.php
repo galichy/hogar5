@@ -21,6 +21,26 @@ final class LegalController
         return View::render('legal/page', ['doc' => $doc, 'legal' => LegalService::get(tenant()->id, $doc, Translator::locale())]);
     }
 
+    /** Aviso legal y privacidad del producto: solo en el dominio principal. */
+    public function notice(Request $r): string
+    {
+        return $this->product($r, 'aviso-legal');
+    }
+
+    public function privacy(Request $r): string
+    {
+        return $this->product($r, 'privacidad');
+    }
+
+    private function product(Request $r, string $doc): string
+    {
+        $owner = ProductLegal::owner();
+        if (!$owner || $r->host() !== strtolower((string) env('APP_BASE_DOMAIN', 'localhost'))) {
+            throw new HttpException(404);
+        }
+        return View::render('landing/legal', ['doc' => $doc, 'body' => ProductLegal::body($doc, $owner)]);
+    }
+
     /** Editor del mediador (solo administradores). */
     public function edit(Request $r): string
     {
