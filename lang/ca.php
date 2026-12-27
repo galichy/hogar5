@@ -698,7 +698,7 @@ return [
     'auth.create_account' => 'Crear un compte',
     'auth.have_voucher' => 'Tinc un bo',
     'legal.notice' => 'Avís legal',
-    'landing.hero.title' => 'Casa teva, cosa per cosa.',
+    'landing.hero.title' => 'Fes *cas* a les *coses* de *casa.*',
     'landing.hero.lead' => 'Desa els tiquets, controla les garanties i tingues apuntat tot el que hi ha a dins. Si s\'espatlla alguna cosa, sabràs a qui trucar.',
     'landing.house.alt' => 'Casa en secció amb vuit objectes. Prem-ne un per veure\'n el tiquet.',
     'landing.house.hint' => 'Mou el temps: el que perd el color es queda sense garantia.',

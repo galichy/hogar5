@@ -698,7 +698,7 @@ return [
     'auth.create_account' => 'Crear conta',
     'auth.have_voucher' => 'Teño un bono',
     'legal.notice' => 'Aviso legal',
-    'landing.hero.title' => 'A túa casa, cousa a cousa.',
+    'landing.hero.title' => 'Fai *caso* ás *cousas* da *casa.*',
     'landing.hero.lead' => 'Garda os tíckets, controla as garantías e ten apuntado todo o que hai dentro. Se algo se estraga, saberás a quen chamar.',
     'landing.house.alt' => 'Casa en sección con oito obxectos. Preme un para ver o seu tícket.',
     'landing.house.hint' => 'Move o tempo: o que perde a cor queda sen garantía.',

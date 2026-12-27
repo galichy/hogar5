@@ -37,6 +37,8 @@ $until = static fn (array $it, int $back = 0): string => Fmt::date($today->modif
 $first = $items['washer'];
 /** Nombre con el número final en el color de señal. */
 $brand = preg_match('/^(.*?)(\d+)$/', $product, $m) ? e($m[1]) . '<b>' . e($m[2]) . '</b>' : e($product);
+/** Eslogan: «pequeñas *grande*» va en columna; sin asteriscos (en, fr, eu) sale como texto normal. */
+$slogan = preg_replace('/\s*([^*]+?)\s*\*([^*]+)\*/u', '<span><i>$1</i> <b>$2</b></span> ', e(__('landing.hero.title')), -1, $stacked);
 $num = static fn (int $c): string => money($c, 'EUR', false);
 ?>
 <a href="#main" class="skip"><?= e(__('landing.skip')) ?></a>
@@ -65,7 +67,7 @@ $num = static fn (int $c): string => money($c, 'EUR', false);
 <main id="main">
   <section class="hero" data-house data-lang="<?= e(Translator::htmlLang()) ?>">
     <div class="hero-text">
-      <h1><?= e(__('landing.hero.title')) ?></h1>
+      <h1<?= $stacked ? ' class="stack"' : '' ?>><?= $slogan ?></h1>
       <p class="lead"><?= e(__('landing.hero.lead')) ?></p>
       <p class="cta"><a class="btn" href="#bono"><?= e(__('landing.hero.cta_gift')) ?></a><a class="more" href="#funciones"><?= e(__('landing.hero.cta_how')) ?></a></p>
     </div>

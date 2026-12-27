@@ -711,7 +711,7 @@ return [
     'auth.create_account' => 'Crear cuenta',
     'auth.have_voucher' => 'Tengo un bono',
     'legal.notice' => 'Aviso legal',
-    'landing.hero.title' => 'Tu casa, cosa por cosa.',
+    'landing.hero.title' => 'Haz *caso* a las *cosas* de *casa.*',
     'landing.hero.lead' => 'Guarda los tickets, controla las garantías y ten apuntado todo lo que hay dentro. Si algo se estropea, sabrás a quién llamar.',
     'landing.house.alt' => 'Casa en sección con ocho objetos. Pulsa uno para ver su ticket.',
     'landing.house.hint' => 'Mueve el tiempo: lo que pierde el color se queda sin garantía.',

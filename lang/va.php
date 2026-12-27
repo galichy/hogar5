@@ -188,7 +188,6 @@ return [
     'landing.faq.a3' => 'Qui te\'l va regalar el pot renovar. Les teues dades continuen sent teues i pots descarregar l\'informe del teu inventari quan vulgues.',
     'landing.faq.a5' => 'Sí. Oferim bons per volum, també amb la teua marca. Escriu-nos i et preparem una proposta.',
     'auth.check.no_account' => 'No t\'arriba res? Potser este correu encara no té compte.',
-    'landing.hero.title' => 'Ta casa, cosa per cosa.',
     'landing.hero.lead' => 'Guarda els tiquets, controla les garanties i tin apuntat tot el que hi ha dins. Si s\'espatla alguna cosa, sabràs a qui cridar.',
     'landing.house.today' => 'Hui',
     'landing.house.value' => 'Valor del que hi ha dins',

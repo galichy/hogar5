@@ -5,6 +5,9 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
   background:#fff;color:var(--ink);font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-size:1.0625rem;line-height:1.5;overflow-x:clip}
 .lp h1,.lp h2,.lp h3{text-wrap:balance}
 .lp h1{font-weight:800;font-stretch:84%;font-size:clamp(3.9rem,8.7vw,9.4rem);line-height:.86;letter-spacing:-.035em;word-spacing:.07em;color:var(--brand)}
+.lp h1.stack{display:grid;grid-template-columns:auto 1fr;column-gap:.12em;align-items:baseline;line-height:.88}
+.stack span{display:contents}.stack b{font-weight:800}
+.stack i{font-style:normal;font-weight:700;font-size:.34em;letter-spacing:-.02em;word-spacing:.1em;text-align:right;white-space:nowrap;color:var(--signal)}
 .lp h2{font-weight:800;font-stretch:88%;font-size:clamp(2.3rem,4.7vw,4.6rem);line-height:.95;letter-spacing:-.03em;color:var(--brand)}
 .lp h3{font-weight:700;font-size:clamp(1.35rem,1.9vw,1.8rem);line-height:1.12;letter-spacing:-.015em;color:var(--brand)}
 .lp p,.lp dd{text-wrap:pretty}
