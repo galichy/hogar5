@@ -49,7 +49,7 @@ final class SharedController
             'Cache-Control'           => 'private, no-store',
             'X-Content-Type-Options'  => 'nosniff',
             'X-Robots-Tag'            => 'noindex',
-            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+            'Content-Security-Policy' => FileStore::csp($mime),
         ]);
     }
 

@@ -47,8 +47,7 @@ final class FileController
             'Content-Disposition'     => $disposition . '; filename="' . $name . '"',
             'Cache-Control'           => 'private, max-age=3600',
             'X-Content-Type-Options'  => 'nosniff',
-            // un PDF malicioso no puede ejecutar scripts en nuestro origen
-            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+            'Content-Security-Policy' => FileStore::csp($mime),
         ]);
     }
 

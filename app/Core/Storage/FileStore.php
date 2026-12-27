@@ -137,6 +137,17 @@ final class FileStore
     }
 
     /** Lee una imagen y aplica la orientación EXIF (las fotos de móvil vienen giradas). */
+    /**
+     * CSP de un fichero servido: sin scripts ni recursos externos. Los PDF van sin
+     * «sandbox» porque hay lectores de PDF para Chrome que no pueden abrirlos con él;
+     * el visor ya los ejecuta fuera de nuestro origen.
+     */
+    public static function csp(string $mime): string
+    {
+        $csp = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'";
+        return $mime === 'application/pdf' ? $csp : $csp . '; sandbox';
+    }
+
     private static function loadImage(string $path, string $mime): \GdImage|false
     {
         $img = match ($mime) {
