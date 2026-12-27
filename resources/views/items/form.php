@@ -46,7 +46,7 @@ $cond = $v['condition'] ?? $v['condition_at_purchase'] ?? 'new';
     <?php if (!$editing): ?>
       <div>
         <label class="label" for="photo"><?= e(__('item.photo')) ?></label>
-        <input class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-medium" id="photo" type="file" name="photo" accept="image/*" data-compress>
+        <input class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-medium" id="photo" type="file" name="photo" accept="image/*,application/pdf" data-compress>
       </div>
     <?php endif; ?>
   </section>

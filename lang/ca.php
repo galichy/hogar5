@@ -231,7 +231,8 @@ return [
     'item.brand' => 'Marca',
     'item.model' => 'Model',
     'item.serial' => 'Número de sèrie',
-    'item.photo' => 'Foto de l\'article',
+    'item.photo' => 'Foto, tiquet o factura',
+
     'item.purchase' => 'Compra',
     'item.purchase_date' => 'Data de compra',
     'item.quantity' => 'Quantitat',
@@ -264,7 +265,8 @@ return [
     'item.edit' => 'Editar',
     'item.delete' => 'Eliminar',
     'item.delete_confirm' => 'Vols eliminar aquest article de l\'inventari?',
-    'item.add_photo' => 'Afegir foto',
+    'item.add_photo' => 'Afegir foto o PDF',
+
     'item.view_receipt' => 'Veure el tiquet de compra',
     'item.broken_hint' => 'T\'ajudem a saber si ho cobreix la garantia o la teva assegurança.',
     'item.warranty.valid' => 'En garantia',
@@ -736,4 +738,6 @@ return [
     'landing.price.title' => 'Quant costa',
     'upload.photo_only' => 'Aquí només hi van fotos. Si és un PDF, puja\'l com a tiquet o a la Caixa forta.',
     'upload.unreadable' => 'No hem pogut obrir aquesta foto. Prova amb una altra o fes una captura.',
+    'item.pdf_receipt' => 'PDF desat com a tiquet d\'aquest article.',
+    'item.pdf_document' => 'PDF desat en aquest article. També el tens a la Caixa forta.',
 ];

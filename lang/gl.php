@@ -231,7 +231,8 @@ return [
     'item.brand' => 'Marca',
     'item.model' => 'Modelo',
     'item.serial' => 'Número de serie',
-    'item.photo' => 'Foto do artigo',
+    'item.photo' => 'Foto, tícket ou factura',
+
     'item.purchase' => 'Compra',
     'item.purchase_date' => 'Data de compra',
     'item.quantity' => 'Cantidade',
@@ -264,7 +265,8 @@ return [
     'item.edit' => 'Editar',
     'item.delete' => 'Eliminar',
     'item.delete_confirm' => 'Eliminar este artigo do inventario?',
-    'item.add_photo' => 'Engadir foto',
+    'item.add_photo' => 'Engadir foto ou PDF',
+
     'item.view_receipt' => 'Ver tícket de compra',
     'item.broken_hint' => 'Axudámoste a saber se o cobre a garantía ou o teu seguro.',
     'item.warranty.valid' => 'En garantía',
@@ -736,4 +738,6 @@ return [
     'landing.price.title' => 'Canto custa',
     'upload.photo_only' => 'Aquí só van fotos. Se é un PDF, súbeo como tícket ou na Caixa forte.',
     'upload.unreadable' => 'Non puidemos abrir esta foto. Proba con outra ou fai unha captura.',
+    'item.pdf_receipt' => 'PDF gardado como tícket deste artigo.',
+    'item.pdf_document' => 'PDF gardado neste artigo. Tamén o tes na Caixa forte.',
 ];

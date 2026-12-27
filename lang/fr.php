@@ -231,7 +231,8 @@ return [
     'item.brand' => 'Marque',
     'item.model' => 'Modèle',
     'item.serial' => 'Numéro de série',
-    'item.photo' => 'Photo de l\'objet',
+    'item.photo' => 'Photo, ticket ou facture',
+
     'item.purchase' => 'Achat',
     'item.purchase_date' => 'Date d\'achat',
     'item.quantity' => 'Quantité',
@@ -264,7 +265,8 @@ return [
     'item.edit' => 'Modifier',
     'item.delete' => 'Supprimer',
     'item.delete_confirm' => 'Supprimer cet objet de l\'inventaire ?',
-    'item.add_photo' => 'Ajouter une photo',
+    'item.add_photo' => 'Ajouter une photo ou un PDF',
+
     'item.view_receipt' => 'Voir le ticket d\'achat',
     'item.broken_hint' => 'Nous vous aidons à savoir si la garantie ou votre assurance le couvre.',
     'item.warranty.valid' => 'Sous garantie',
@@ -736,4 +738,6 @@ return [
     'landing.price.title' => 'Combien ça coûte',
     'upload.photo_only' => 'Ici, uniquement des photos. Si c\'est un PDF, ajoutez-le comme ticket ou dans le Coffre.',
     'upload.unreadable' => 'Nous n\'avons pas pu ouvrir cette photo. Essayez-en une autre ou faites une capture.',
+    'item.pdf_receipt' => 'PDF enregistré comme ticket de cet article.',
+    'item.pdf_document' => 'PDF enregistré avec cet article. Vous le trouverez aussi dans le Coffre.',
 ];

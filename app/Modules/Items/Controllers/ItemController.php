@@ -14,6 +14,7 @@ use App\Core\Storage\UploadException;
 use App\Core\View;
 use App\Modules\Items\Services\Catalog;
 use App\Modules\Items\Services\InventoryService;
+use App\Modules\Items\Services\ItemAttachments;
 use App\Modules\Items\Services\ItemService;
 use App\Modules\Items\Services\WarrantyService;
 
@@ -38,7 +39,7 @@ final class ItemController
             InventoryService::recalc($t->id, $clientId);
             return $item;
         });
-        $this->maybePhoto($r, $item['id']);
+        $this->attachUpload($r, $item['id']);
         Session::flash('success', __('item.saved'));
         return Response::redirect('/articulos/' . $item['uuid']);
     }
@@ -64,6 +65,7 @@ final class ItemController
             'room'     => $item['room_id'] ? ($rooms[$item['room_id']] ?? null) : null,
             'photos'   => $photos,
             'receipt'  => $receipt,
+            'docs'     => ItemAttachments::documents($t->id, (int) $item['id']),
             'tasks'    => \App\Modules\Maintenance\MaintenanceService::forItem($t->id, (int) $item['id']),
         ]);
     }
@@ -97,7 +99,7 @@ final class ItemController
             ItemService::update($t->id, (int) $item['id'], $data);
             InventoryService::recalc($t->id, $clientId);
         });
-        $this->maybePhoto($r, (int) $item['id']);
+        $this->attachUpload($r, (int) $item['id']);
         Session::flash('success', __('item.saved'));
         return Response::redirect('/articulos/' . $item['uuid']);
     }
@@ -116,11 +118,11 @@ final class ItemController
     public function addPhoto(Request $r): Response
     {
         $item = $this->item($r);
-        $this->maybePhoto($r, (int) $item['id']);
+        $this->attachUpload($r, (int) $item['id']);
         return Response::redirect('/articulos/' . $item['uuid']);
     }
 
-    private function maybePhoto(Request $r, int $itemId): void
+    private function attachUpload(Request $r, int $itemId): void
     {
         $up = $r->files['photo'] ?? null;
         if (!$up || ($up['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
@@ -128,9 +130,11 @@ final class ItemController
         }
         $t = tenant();
         try {
-            $file = FileStore::storeUpload($t->id, (int) Auth::id(), 'item_photo', $up, FileStore::IMAGE_MIMES);
-            $hasCover = (bool) Database::value('SELECT 1 FROM item_photos WHERE tenant_id = ? AND item_id = ? AND is_cover = 1', [$t->id, $itemId]);
-            Database::insert('item_photos', ['tenant_id' => $t->id, 'item_id' => $itemId, 'file_id' => (int) $file['id'], 'is_cover' => $hasCover ? 0 : 1]);
+            $file = FileStore::storeUpload($t->id, (int) Auth::id(), 'item_photo', $up, ItemAttachments::MIMES);
+            $where = ItemAttachments::attach($t->id, (int) Auth::clientId(), (int) Auth::id(), $itemId, $file);
+            if ($where !== 'photo') {
+                Session::flash('success', __('item.pdf_' . $where));
+            }
         } catch (UploadException $e) {
             Session::flash('error', __($e->getMessage()));
         }

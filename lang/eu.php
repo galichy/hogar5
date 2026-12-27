@@ -231,7 +231,8 @@ return [
     'item.brand' => 'Marka',
     'item.model' => 'Modeloa',
     'item.serial' => 'Serie-zenbakia',
-    'item.photo' => 'Artikuluaren argazkia',
+    'item.photo' => 'Argazkia, tiketa edo faktura',
+
     'item.purchase' => 'Erosketa',
     'item.purchase_date' => 'Erosketa-data',
     'item.quantity' => 'Kopurua',
@@ -264,7 +265,8 @@ return [
     'item.edit' => 'Editatu',
     'item.delete' => 'Ezabatu',
     'item.delete_confirm' => 'Artikulu hau inbentariotik ezabatu?',
-    'item.add_photo' => 'Argazkia gehitu',
+    'item.add_photo' => 'Gehitu argazkia edo PDFa',
+
     'item.view_receipt' => 'Erosketa-tiketa ikusi',
     'item.broken_hint' => 'Bermeak edo zure aseguruak estaltzen duen jakiten lagunduko dizugu.',
     'item.warranty.valid' => 'Bermean',
@@ -736,4 +738,6 @@ return [
     'landing.price.title' => 'Zenbat balio du',
     'upload.photo_only' => 'Hemen argazkiak bakarrik. PDF bat bada, igo tiket gisa edo Kutxa gotorrean.',
     'upload.unreadable' => 'Ezin izan dugu argazki hau ireki. Saiatu beste batekin edo egin pantaila-argazkia.',
+    'item.pdf_receipt' => 'PDFa artikulu honen tiket gisa gorde da.',
+    'item.pdf_document' => 'PDFa artikulu honetan gorde da. Kutxa gotorrean ere baduzu.',
 ];

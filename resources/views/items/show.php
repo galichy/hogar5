@@ -1,5 +1,5 @@
 <?php
-/** @var array $item @var ?array $category @var ?array $room @var array $photos @var ?array $receipt @var array $tasks */
+/** @var array $item @var ?array $category @var ?array $room @var array $photos @var ?array $receipt @var array $tasks @var array $docs */
 use App\Core\I18n\Fmt;
 use App\Modules\Items\Services\Catalog;
 use App\Modules\Items\Services\WarrantyService;
@@ -93,11 +93,17 @@ $rows = array_filter([
   </a>
 <?php endif; ?>
 
+<?php foreach ($docs as $d): ?>
+  <a href="/f/<?= e($d['uuid']) ?>" target="_blank" rel="noopener" class="card mt-4 flex items-center gap-3">
+    <span class="text-2xl" aria-hidden="true">📄</span><span class="min-w-0 break-words font-medium text-primary"><?= e($d['title']) ?></span>
+  </a>
+<?php endforeach; ?>
+
 <form method="post" action="/articulos/<?= e($item['uuid']) ?>/foto" enctype="multipart/form-data" class="card mt-4" data-upload-form>
   <?= csrf_field() ?>
   <label class="flex cursor-pointer items-center gap-3">
-    <span class="text-2xl" aria-hidden="true">📷</span><span class="font-medium text-primary"><?= e(__('item.add_photo')) ?></span>
-    <input type="file" name="photo" accept="image/*" class="sr-only" data-compress data-autosubmit>
+    <span class="text-2xl" aria-hidden="true">📎</span><span class="font-medium text-primary"><?= e(__('item.add_photo')) ?></span>
+    <input type="file" name="photo" accept="image/*,application/pdf" class="sr-only" data-compress data-autosubmit>
   </label>
   <p class="mt-2 hidden text-sm text-slate-600" data-upload-status role="status"><?= e(__('receipt.uploading')) ?></p>
 </form>

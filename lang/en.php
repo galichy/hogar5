@@ -231,7 +231,8 @@ return [
     'item.brand' => 'Brand',
     'item.model' => 'Model',
     'item.serial' => 'Serial number',
-    'item.photo' => 'Item photo',
+    'item.photo' => 'Photo, receipt or invoice',
+
     'item.purchase' => 'Purchase',
     'item.purchase_date' => 'Purchase date',
     'item.quantity' => 'Quantity',
@@ -264,7 +265,8 @@ return [
     'item.edit' => 'Edit',
     'item.delete' => 'Delete',
     'item.delete_confirm' => 'Delete this item from the inventory?',
-    'item.add_photo' => 'Add photo',
+    'item.add_photo' => 'Add photo or PDF',
+
     'item.view_receipt' => 'View purchase receipt',
     'item.broken_hint' => 'We\'ll help you find out if the warranty or your insurance covers it.',
     'item.warranty.valid' => 'Under warranty',
@@ -736,4 +738,6 @@ return [
     'landing.price.title' => 'What it costs',
     'upload.photo_only' => 'Photos only here. If it is a PDF, upload it as a receipt or in the Vault.',
     'upload.unreadable' => 'We could not open this photo. Try another one or take a screenshot.',
+    'item.pdf_receipt' => 'PDF saved as the receipt for this item.',
+    'item.pdf_document' => 'PDF saved with this item. You will also find it in the Vault.',
 ];
